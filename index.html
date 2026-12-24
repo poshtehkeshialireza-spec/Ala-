@@ -29,14 +29,14 @@ small{color:var(--mute);display:block;font-weight:400;font-size:12px}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
 ul{list-style:none;margin:0;padding:0;font-size:13px}li{align-items:center;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:4px 0;gap:8px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}thead th{background:var(--bg)}tbody th{position:sticky;right:0;background:var(--card)}
-.mc{width:100%;height:auto}.big{font-size:34px;font-weight:800}.photo{width:100%;max-height:220px;object-fit:contain;border-radius:8px}.run .platen{animation:mold var(--cyc) ease-in-out infinite}.run .drop{animation:drop 1s linear infinite}.run .screw{animation:screw .8s linear infinite}@keyframes mold{0%,15%{transform:translateX(0)}35%,75%{transform:translateX(24px)}95%,100%{transform:translateX(0)}}@keyframes drop{from{transform:translateY(0)}to{transform:translateY(14px)}}@keyframes screw{to{stroke-dashoffset:-16}}@media (prefers-reduced-motion:reduce){.run *{animation:none!important}}
+.day{display:grid;grid-template-columns:64px 1fr 62px 62px;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:6px;font-size:12px;line-height:1.5}.day input,.day select{padding:4px;text-align:center}.mc{width:100%;height:auto}.big{font-size:34px;font-weight:800}.photo{width:100%;max-height:220px;object-fit:contain;border-radius:8px}.run .platen{animation:mold var(--cyc) ease-in-out infinite}.run .drop{animation:drop 1s linear infinite}.run .screw{animation:screw .8s linear infinite}@keyframes mold{0%,15%{transform:translateX(0)}35%,75%{transform:translateX(24px)}95%,100%{transform:translateX(0)}}@keyframes drop{from{transform:translateY(0)}to{transform:translateY(14px)}}@keyframes screw{to{stroke-dashoffset:-16}}@media (prefers-reduced-motion:reduce){.run *{animation:none!important}}
 #msg{color:var(--bad);font-weight:600}
 </style>
 </head>
 <body>
 <script>
 /* ذخیره روی خود گوشی */
-(()=>{const KEY='kargah-v1',COLS=['items','molds','prod','cfg','orders','costs','live','photos'],L={};
+(()=>{const KEY='kargah-v1',COLS=['items','molds','prod','cfg','orders','costs','live','photos','workers','att'],L={};
 const read=()=>{const t=localStorage.getItem(KEY);return t?JSON.parse(t):{}};
 const emit=c=>{if(L[c]){const s=read()[c]||{};L[c]({metadata:{fromCache:false},docs:Object.entries(s).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))}))})}};
 const write=(c,id,d)=>{const s=read();s[c]=s[c]||{};if(d)s[c][id]=d;else delete s[c][id];localStorage.setItem(KEY,JSON.stringify(s));emit(c)};
@@ -51,7 +51,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 </script>
 <main>
 <header><small>ALA PLASTIC</small><h1>آلا پلاستیک</h1></header>
-<div class="tabs"><button id="t0" aria-pressed="true">خانه</button><button id="t3" aria-pressed="false">تولید</button><button id="t1" aria-pressed="false">انبار</button><button id="t2" aria-pressed="false">سرویس قالب</button><button id="t4" aria-pressed="false">سفارش‌ها</button><button id="t5" aria-pressed="false">قیمت</button></div>
+<div class="tabs"><button id="t0" aria-pressed="true">خانه</button><button id="t3" aria-pressed="false">تولید</button><button id="t1" aria-pressed="false">انبار</button><button id="t2" aria-pressed="false">سرویس قالب</button><button id="t4" aria-pressed="false">سفارش‌ها</button><button id="t5" aria-pressed="false">قیمت</button><button id="t6" aria-pressed="false">حقوق</button></div>
 <div id="msg" role="status"></div>
 <div id="sum"></div>
 <input id="q" type="search" placeholder="جستجوی نام" aria-label="جستجوی نام">
@@ -66,7 +66,7 @@ const $=s=>document.querySelector(s), el=(t,a={},...k)=>{const e=document.create
 const num=v=>{const s=String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\s]/g,'').replace('٫','.');return s===''?NaN:Number(s)};
 const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2}), today=()=>new Date().toLocaleDateString('fa-IR-u-ca-persian');
 const msg=t=>$('#msg').textContent=t;
-let tab='home', sel=null, data={items:[],molds:[],prod:[],cfg:[],orders:[],costs:[],live:[],photos:[]}, ready={}, open=null, busy=false, confirmDel=null;
+let tab='home', sel=null, data={items:[],molds:[],prod:[],cfg:[],orders:[],costs:[],live:[],photos:[],workers:[],att:[]}, ready={}, open=null, busy=false, confirmDel=null;
 const db=await window.claude?.use('db');
 if(!db){$('#list').replaceChildren(el('div',{className:'card',textContent:'ذخیره‌سازی در دسترس نیست.'}));$('#add').hidden=true;return}
 const stock=x=>x.base+x.log.reduce((s,m)=>s+m.q,0);
@@ -317,12 +317,113 @@ function renderHome(){
     outageCard(),el('b',{textContent:'دستگاه‌ها · '+fa(data.live.filter(l=>progress(l)<1).length)+' از ۸ روشن'}),el('div',{className:'shelf'},...tiles),
     el('small',{textContent:'برای شروع یا پایان شیفت روی دستگاه بزن. درصد از روی زمان حساب می‌شود.'}),shelf('قفسه مواد (کیلو)','کیلو'),shelf('قفسه کارتن','کارتن'),recent());
 }
+
+/* حقوق */
+let payMonth=isoDay().split('/').slice(0,2).map((v,i)=>i?v.padStart(2,'0'):v).join('/'),payOpen=null,payBuilt=null;
+const WEEK=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'],monthCache={};
+function monthDays(ym){
+  if(monthCache[ym])return monthCache[ym];
+  const [y]=ym.split('/').map(Number),d=new Date(y+621,0,1,12),out=[];
+  for(let i=0;i<830&&out.length<31;i++,d.setDate(d.getDate()+1)){const t=parseDate(d.toLocaleDateString('fa-IR-u-ca-persian-nu-latn'));if(t&&t.startsWith(ym+'/'))out.push({n:+t.slice(8),w:WEEK[d.getDay()]})}
+  return monthCache[ym]=out;
+}
+const parseMonth=v=>parseDate(latin(v)+'/1')?.slice(0,7)||null;
+const DEF={lunch:.5,week:8,thu:6,payHol:false,payWork:false};
+const rules=()=>({...DEF,...data.cfg.find(x=>x.id==='pay')});
+const holId=()=>'hol-'+payMonth.replace('/','-');
+const holidays=()=>data.cfg.find(x=>x.id===holId())?.days??(payMonth==='1405/10'?[2,16]:[]);
+function hour(v){const m=latin(v).match(/^(\d{1,2})(?:[:.٫\/](\d{1,2}))?$/);if(!m)return NaN;const h=+m[1],mi=+(m[2]||'0').padEnd(2,'0');return h<=24&&mi<60?h+mi/60:NaN}
+const attId=w=>payMonth.replace('/','-')+'-'+w;
+const attOf=w=>data.att.find(x=>x.id===attId(w));
+function payCalc(w,a){
+  const R=rules(),H=holidays(),hr=w.type==='hour',t={days:0,ot:0,abs:0,bad:0,hours:0};
+  for(const d of monthDays(payMonth)){
+    const x=a?.days?.[d.n],hol=H.includes(d.n),off=hol||d.w==='جمعه',s=x?.s??(hol?'تعطیل':'');
+    if(s==='غیبت')t.abs++;
+    if(s==='تعطیل'&&R.payHol&&!hr)t.days++;
+    if(s!=='حاضر')continue;
+    const i=hour(x.i),o=hour(x.o);if(isNaN(i)||isNaN(o)){t.bad++;continue}
+    let h=((o-i)%24+24)%24;if(hr){t.hours+=h;t.ot+=h;t.days++;continue}if(h>=6)h=Math.max(0,h-R.lunch);
+    t.hours+=h;t.ot+=Math.max(0,h-(off?0:d.w==='پنجشنبه'?R.thu:R.week));
+    if(!off||R.payWork)t.days++;
+  }
+  t.base=hr?0:t.days*w.wage;t.extra=t.ot*w.otw;
+  t.total=Math.round(t.base+t.extra+(a?.bonus||0));
+  t.rest=Math.round(t.total-(a?.loan||0)-(a?.advance||0)-(a?.bank||0));
+  return t;
+}
+const money=v=>fa(Math.round(v));
+function payForm(){
+  const f=$('#add'),name=field('نام و نام خانوادگی'),wage=field('مزد روزانه (تومان)','decimal'),otw=field('مزد هر ساعت اضافه‌کاری (تومان)','decimal');
+  const type=el('select',{ariaLabel:'نوع کارگر'},el('option',{value:'',textContent:'روزمزد (مزد روزانه + اضافه‌کاری)'}),el('option',{value:'hour',textContent:'ساعتی (فقط ساعت کار)'}));
+  type.onchange=()=>{const h=type.value==='hour';wage.hidden=h;otw.placeholder=otw.ariaLabel=h?'مزد هر ساعت (تومان)':'مزد هر ساعت اضافه‌کاری (تومان)'};
+  const prev=data.workers.filter(x=>x.type!=='hour').pop();if(prev){wage.value=prev.wage;otw.value=prev.otw}
+  f.replaceChildren(el('b',{textContent:'کارگر جدید'}),name,type,wage,otw,el('button',{className:'p',textContent:'اضافه کن'}));
+  f.onsubmit=async e=>{e.preventDefault();const hr=type.value==='hour',b={name:name.value.trim(),type:type.value,wage:hr?0:num(wage.value),otw:num(otw.value)};
+    if(!b.name)return msg('نام کارگر را بنویس.');
+    if(!(hr?b.otw>0:b.wage>0&&b.otw>=0))return msg('مزد را درست بنویس.');
+    if(data.workers.some(x=>x.name===b.name))return msg('این نام قبلاً ثبت شده است.');
+    if(await save('workers',null,b))name.value=''};
+}
+function payRules(){
+  const R=rules(),month=field('ماه، مثل 1405/10'),hol=field('روزهای تعطیل رسمی این ماه، مثل 2، 16'),lunch=field('کسر ناهار (ساعت)','decimal'),week=field('کار عادی شنبه تا چهارشنبه (ساعت)','decimal'),thu=field('کار عادی پنجشنبه (ساعت)','decimal');
+  month.value=payMonth;hol.value=holidays().join('، ');lunch.value=R.lunch;week.value=R.week;thu.value=R.thu;
+  const yn=(label,v)=>{const s=el('select',{ariaLabel:label},el('option',{value:'1',textContent:'بله'}),el('option',{value:'',textContent:'خیر'}));s.value=v?'1':'';return s};
+  const ph=yn('مزد روز تعطیل بدون کار',R.payHol),pw=yn('مزد روز برای کار در جمعه و تعطیل',R.payWork);
+  const lab=(t,e)=>el('label',{},el('small',{textContent:t}),e);
+  month.onchange=()=>{const m=parseMonth(month.value);if(!m)return msg('ماه را مثل 1405/10 بنویس.');payMonth=m;msg('');payBuilt=null;month.blur();render()};
+  return el('div',{className:'card'},el('b',{textContent:'ماه و قانون حساب'}),lab('ماه',month),lab('تعطیل‌های رسمی این ماه (شماره روز)',hol),lab('کسر ناهار (ساعت)',lunch),
+    el('div',{className:'row'},lab('عادی شنبه تا چهارشنبه',week),lab('عادی پنجشنبه',thu)),lab('روز «تعطیل» بدون کار، مزد دارد؟',ph),lab('کار در جمعه و تعطیل، علاوه بر اضافه‌کاری مزد روز هم دارد؟',pw),
+    btn('ذخیره قانون‌ها',async()=>{const b={lunch:num(lunch.value),week:num(week.value),thu:num(thu.value),payHol:!!ph.value,payWork:!!pw.value},days=latin(hol.value).split(/[^0-9]+/).filter(Boolean).map(Number);
+      if(!(b.lunch>=0&&b.week>0&&b.thu>0)||days.some(d=>d<1||d>31))return msg('عددها را درست بنویس.');
+      if(!ready.cfg)return;document.activeElement?.blur();payBuilt=null;if(await save('cfg',holId(),{days})&&await save('cfg','pay',b)){payBuilt=null;render();msg('ذخیره شد.')}},'p'));
+}
+function workerView(w){
+  const old=attOf(w.id),a=old?copy(old):{worker:w.id};a.days=a.days||{};
+  const sum=el('div',{className:'card'}),H=holidays(),hr=w.type==='hour';
+  const show_=()=>{const t=payCalc(w,a);sum.replaceChildren(el('b',{textContent:'حساب '+payMonth}),el('ul',{},...[
+    ['روز کارکرد',fa(t.days)],['ساعت کار',fa(t.hours)],...(hr?[['مزد ساعت‌ها',money(t.extra)]]:[['ساعت اضافه‌کاری',fa(t.ot)],['غیبت',fa(t.abs)],['مزد روزها',money(t.base)],['اضافه‌کاری',money(t.extra)]]),['جمع (با اضافات)',money(t.total)],['مانده نقدی',money(t.rest)]].map(([k,v])=>el('li',{},el('span',{textContent:k}),el('b',{textContent:v})))),
+    ...(t.bad?[el('div',{className:'bad',textContent:fa(t.bad)+' روز ساعت ناقص دارد و حساب نشده.'})]:[]))};
+  const keep=()=>save('att',attId(w.id),a).then(show_);
+  const rows=monthDays(payMonth).map(d=>{
+    const hol=H.includes(d.n),x=a.days[d.n],s=el('select',{ariaLabel:'وضعیت روز '+d.n},...['','حاضر','غیبت','تعطیل'].map(v=>el('option',{value:v,textContent:v||'—'}))),i=field('ورود'),o=field('خروج');
+    i.ariaLabel='ورود روز '+d.n;o.ariaLabel='خروج روز '+d.n;s.value=x?.s??(hol?'تعطیل':'');i.value=x?.i??(hr?'':'7');o.value=x?.o??(hr?'':'19');
+    s.onchange=i.onchange=o.onchange=()=>{if(hr&&!s.value&&i.value&&o.value)s.value='حاضر';a.days[d.n]={s:s.value,i:i.value,o:o.value};keep()};
+    return {d,hol,s,i,o,row:el('div',{className:'day'},el('span',{className:hol||d.w==='جمعه'?'warn':''},fa(d.n),el('small',{textContent:d.w})),s,i,o)}});
+  const extra=[['bonus','اضافات (پاداش و مزایا)'],['loan','کسر وام / قسط'],['advance','مساعده'],['bank','واریز به حساب']].map(([k,l])=>{const v=field(l,'decimal');v.value=a[k]||'';
+    v.onchange=()=>{const n=num(v.value||0);if(!(n>=0))return msg('عدد را درست بنویس.');msg('');a[k]=n;keep()};return el('label',{},el('small',{textContent:l}),v)});
+  const fill=btn('همه روزهای کاری را «حاضر» کن',()=>{for(const r of rows)if(!r.hol&&r.d.w!=='جمعه'&&!r.s.value&&r.i.value&&r.o.value){r.s.value='حاضر';a.days[r.d.n]={s:'حاضر',i:r.i.value,o:r.o.value}}keep()},'p');
+  const wage=field('مزد روزانه','decimal'),otw=field('مزد ساعت','decimal');wage.value=w.wage;otw.value=w.otw;
+  show_();
+  return [el('div',{className:'card'},btn('بازگشت',()=>{payOpen=null;confirmDel=null;msg('');render();scrollTo(0,0)}),el('b',{textContent:w.name})),sum,
+    el('div',{className:'card'},el('b',{textContent:'کارت کارکرد'}),el('small',{textContent:'ساعت ۱۵ و نیم را 15:30 یا 15.30 بنویس. شیفت شب: ورود 19 و خروج 7.'}),...(hr?[el('small',{textContent:'کارگر ساعتی: فقط ورود و خروج روزهایی که آمده را بنویس.'})]:[fill]),...rows.map(r=>r.row)),
+    el('div',{className:'card'},el('b',{textContent:'اضافات و کسرها (تومان)'}),...extra),
+    el('div',{className:'card'},el('b',{textContent:'مزد این کارگر'}),...(hr?[]:[el('label',{},el('small',{textContent:'مزد روزانه'}),wage)]),el('label',{},el('small',{textContent:hr?'مزد هر ساعت':'مزد هر ساعت اضافه‌کاری'}),otw),
+      btn('ذخیره مزد',async()=>{const x=num(wage.value),y=num(otw.value);if(!(hr?y>0:x>0&&y>=0))return msg('مزد را درست بنویس.');w={...w,wage:x,otw:y};await save('workers',w.id,copy(w));show_();msg('ذخیره شد.')}),
+      (()=>{let sure=false;const b=btn('حذف کارگر',async()=>{if(!sure){sure=true;b.textContent='مطمئنی؟ همه کارکردش پاک می‌شود';return}for(const x of data.att.filter(x=>x.worker===w.id))await save('att',x.id,null);if(await save('workers',w.id,null)){payOpen=null;render()}},'bad');return b})())];
+}
+function renderPay(){
+  if(!ready.workers||!ready.att||!ready.cfg)return;
+  const w=data.workers.find(x=>x.id===payOpen);
+  $('#sum').textContent='';$('#add').hidden=!!w;$('#q').hidden=!!w;
+  if(w){const key=w.id+payMonth;if(payBuilt===key&&$('.day'))return;payBuilt=key;$('#list').replaceChildren(...workerView(w));return}
+  payBuilt=null;
+  if(document.activeElement?.closest('#list')&&document.activeElement.tagName==='INPUT')return;
+  const q=$('#q').value.trim(),all=data.workers.map(x=>({w:x,t:payCalc(x,attOf(x.id))})).sort((a,b)=>a.w.name.localeCompare(b.w.name,'fa'));
+  const list=all.filter(x=>x.w.name.includes(q));
+  const table=all.length?el('div',{className:'card'},el('b',{textContent:'لیست حقوق '+payMonth+' (تومان)'}),el('small',{textContent:'روی اسم بزن تا کارکردش را وارد کنی. جدول به چپ و راست کشیده می‌شود.'}),
+    el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...['نام','روز','اضافه‌کاری','غیبت','جمع','مانده نقدی'].map(t=>el('th',{textContent:t})))),
+      el('tbody',{},...list.map(({w,t})=>el('tr',{},el('th',{},btn(w.name,()=>{payOpen=w.id;msg('');render();scrollTo(0,0)})),...[fa(t.days),fa(t.ot),fa(t.abs),money(t.total),money(t.rest)].map(v=>el('td',{textContent:v})))),
+        el('tr',{},el('th',{textContent:'جمع کل'}),el('td'),el('td'),el('td'),el('td',{textContent:money(all.reduce((s,x)=>s+x.t.total,0))}),el('td',{textContent:money(all.reduce((s,x)=>s+x.t.rest,0))})))))):empty('هنوز کارگری ثبت نشده. از فرم بالا اولین کارگر را اضافه کن.');
+  $('#list').replaceChildren(table,payRules());
+}
 function addForm(){
   $('#add').hidden=tab==='home';$('#q').hidden=tab==='home';
   if(tab==='home')return;
   if(tab==='prod')return prodForm();
   if(tab==='orders')return orderForm();
   if(tab==='costs')return costForm();
+  if(tab==='pay')return payForm();
   const f=$('#add'),isI=tab==='items';
   const name=field(isI?'نام کارتن یا ماده':'نام قالب'), a=field(isI?'موجودی فعلی':'سرویس هر چند ضرب؟','decimal'), b=field(isI?'حداقل موجودی':'ضرب از آخرین سرویس','decimal');
   const type=el('select',{ariaLabel:'نوع'},el('option',{value:'کارتن',textContent:'کارتن'}),el('option',{value:'کیلو',textContent:'مواد (کیلو)'}));
@@ -359,6 +460,7 @@ function card(x){
   return box;
 }
 function render(){
+  if(tab==='pay')return renderPay();
   if(!ready[tab==='home'?'live':tab])return;
   if(tab==='home')return renderHome();
   if(tab==='prod')return renderProd();
@@ -373,14 +475,14 @@ function render(){
   if(shown.length&&document.activeElement?.closest('#list')&&document.activeElement.tagName==='INPUT')return;
   $('#list').replaceChildren(...(shown.length?shown.map(card):[el('div',{className:'card',textContent:all.length?'چیزی با این نام پیدا نشد.':tab==='items'?'هنوز کالایی ثبت نشده. از فرم بالا اولین کارتن یا ماده را اضافه کن.':'هنوز قالبی ثبت نشده. از فرم بالا اولین قالب را اضافه کن.'})]));
 }
-function show(t){tab=t;sel=null;open=null;msg('');$('#t1').ariaPressed=t==='items';$('#t2').ariaPressed=t==='molds';$('#t0').ariaPressed=t==='home';$('#t3').ariaPressed=t==='prod';$('#t4').ariaPressed=t==='orders';$('#t5').ariaPressed=t==='costs';$('#sum').textContent='';$('#q').value=t==='prod'?isoDay().split('/').slice(0,2).map((v,i)=>i?v.padStart(2,'0'):v).join('/'):'';$('#q').placeholder=t==='prod'?'ماه گزارش، مثل 1405/10':'جستجوی نام';$('#list').replaceChildren(el('div',{className:'card',textContent:'در حال خواندن اطلاعات…'}));addForm();render()}
-$('#t0').onclick=()=>show('home');$('#t3').onclick=()=>show('prod');$('#t4').onclick=()=>show('orders');$('#t5').onclick=()=>show('costs');$('#t1').onclick=()=>show('items');$('#t2').onclick=()=>show('molds');$('#q').oninput=render;
+function show(t){tab=t;sel=null;open=null;msg('');$('#t1').ariaPressed=t==='items';$('#t2').ariaPressed=t==='molds';$('#t0').ariaPressed=t==='home';$('#t3').ariaPressed=t==='prod';$('#t4').ariaPressed=t==='orders';$('#t5').ariaPressed=t==='costs';$('#t6').ariaPressed=t==='pay';payOpen=null;payBuilt=null;$('#sum').textContent='';$('#q').value=t==='prod'?isoDay().split('/').slice(0,2).map((v,i)=>i?v.padStart(2,'0'):v).join('/'):'';$('#q').placeholder=t==='prod'?'ماه گزارش، مثل 1405/10':'جستجوی نام';$('#list').replaceChildren(el('div',{className:'card',textContent:'در حال خواندن اطلاعات…'}));addForm();render()}
+$('#t0').onclick=()=>show('home');$('#t3').onclick=()=>show('prod');$('#t4').onclick=()=>show('orders');$('#t5').onclick=()=>show('costs');$('#t6').onclick=()=>show('pay');$('#t1').onclick=()=>show('items');$('#t2').onclick=()=>show('molds');$('#q').oninput=render;
 addForm();
 setInterval(()=>{if(tab==='home')render()},30000);
-for(const c of ['items','molds','prod','cfg','orders','costs','live','photos']){
+for(const c of ['items','molds','prod','cfg','orders','costs','live','photos','workers','att']){
   const timer=setTimeout(()=>msg('هنوز به اطلاعات وصل نشده‌ام. اینترنت را بررسی کن.'),10000);
   db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);msg('')}data[c]=s.docs.map(d=>({id:d.id,...d.data()}));ready[c]=true;
-    if(c==='molds'&&tab==='prod')moldOptions();if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
+    if(c==='molds'&&tab==='prod')moldOptions();if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(tab==='pay'&&['workers','att','cfg'].includes(c))render();if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
 }
 })();
 </script>
