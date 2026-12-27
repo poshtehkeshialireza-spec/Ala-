@@ -108,12 +108,18 @@ function prodForm(){
   const mc=el('select',{id:'mc',ariaLabel:'دستگاه'},...[1,2,3,4,5,6,7,8].map(i=>el('option',{value:i,textContent:mname(i)})));
   const mold=el('select',{id:'mold',ariaLabel:'قالب'});
   const scrap=field('ضایعات (تعداد قطعه)','decimal'),g=field('وزن قطعه (گرم)','decimal'),mat=el('select',{id:'mat',ariaLabel:'ماده اولیه'});
+  const c1=field('شماره ضرب شروع شیفت','decimal'),c2=field('شماره ضرب پایان شیفت','decimal'),res=el('div',{role:'status'});c1.id='c1';c2.id='c2';
+  const verdict=()=>{const a=num(c1.value),b=num(c2.value);if(!isNaN(a)&&!isNaN(b)){act.value=b>=a?b-a:''}
+    const n=num(act.value),e=3600/num(sec.value)*num(h.value),ok=e-n<.5;res.className=ok?'ok':'bad';
+    res.textContent=b<a?'شماره پایان از شروع کمتر است.':n>=0&&isFinite(e)&&e>0?'زده '+fa(n)+' از '+fa(Math.round(e))+' ضرب، '+(ok?'درست زده ✓':fa(Math.round(e-n))+' ضرب کم زده'):''};
   const op=field('نام کارگر'),why=el('select',{ariaLabel:'علت کمبود'},el('option',{value:'',textContent:'علت کمبود (اگر کم زده)'}),...CAUSES.map(x=>el('option',{value:x,textContent:x})));op.setAttribute('list','ops');
   part.onchange=()=>{const last=data.prod.flatMap(d=>d.rows).filter(r=>r.part===part.value.trim()).pop();if(last){sec.value=last.sec;cav.value=last.cav;g.value=last.g||'';mat.value=data.items.some(x=>x.id===last.mat)?last.mat:''}};
-  f.replaceChildren(el('b',{textContent:'ثبت شیفت'}),el('div',{className:'row'},mc,sh),date,part,el('datalist',{id:'parts'}),op,el('datalist',{id:'ops'}),el('div',{className:'row'},sec,cav),el('div',{className:'row'},h,act),el('div',{className:'row'},scrap,g),mat,why,mold,el('button',{className:'p',textContent:'ثبت تولید'}));
+  f.replaceChildren(el('b',{textContent:'ثبت شیفت'}),el('div',{className:'row'},mc,sh),date,part,el('datalist',{id:'parts'}),op,el('datalist',{id:'ops'}),el('div',{className:'row'},sec,cav),el('div',{className:'row'},c1,c2),el('div',{className:'row'},h,act),res,el('div',{className:'row'},scrap,g),mat,why,mold,el('button',{className:'p',textContent:'ثبت تولید'}));
   moldOptions();matOptions();
+  f.oninput=verdict;
   f.onsubmit=async e=>{e.preventDefault();
     const d=parseDate(date.value),r={d,s:sh.value,part:part.value.trim(),sec:num(sec.value),cav:num(cav.value),h:num(h.value),act:num(act.value),mold:mold.value,scrap:num(scrap.value||0),g:num(g.value||0),mat:mat.value,op:op.value.trim(),why:why.value,ref:Date.now().toString(36)};
+    const a1=num(c1.value),a2=num(c2.value);if(c1.value.trim()||c2.value.trim()){if(!(a1>=0&&a2>=a1))return msg('هر دو شماره ضرب را درست بنویس. پایان نباید از شروع کمتر باشد.');r.c1=a1;r.c2=a2;r.act=a2-a1}
     if(!d)return msg('تاریخ را مثل 1405/10/02 بنویس.');
     if(!r.part)return msg('نام قطعه را بنویس.');
     if(!(r.scrap>=0&&r.scrap<=r.act*r.cav))return msg('ضایعات نباید از تعداد کل قطعه بیشتر باشد.');
@@ -132,7 +138,7 @@ function prodForm(){
     if(m&&r.act>0){const b=copy(m);push(b,{q:r.act,d,n:mname(mc.value),ref:r.ref});await save('molds',m.id,b)}
     const it=data.items.find(x=>x.id===r.mat),kg=r.act*r.cav*r.g/1000;
     if(it&&kg>0){const b=copy(it);push(b,{q:-kg,d,n:'مصرف '+r.part+' · '+mname(mc.value),ref:r.ref});await save('items',it.id,b)}
-    act.value='';scrap.value='';why.value='';op.value='';$('#q').value=d.slice(0,7);render();
+    act.value='';c1.value=c2.value='';res.textContent='';scrap.value='';why.value='';op.value='';$('#q').value=d.slice(0,7);render();
   };
 }
 async function dropRow(doc,r){
@@ -141,6 +147,15 @@ async function dropRow(doc,r){
   const m=data.molds.find(x=>x.id===r.mold);
   if(m&&m.log.some(l=>l.ref===r.ref)){const b=copy(m);b.log=b.log.filter(l=>l.ref!==r.ref);await save('molds',m.id,b)}
   await unlog(r.mat,r.ref);
+}
+function monthList(docs,month){
+  const rows=docs.flatMap(d=>d.rows.map(r=>({...r,machine:d.machine}))).sort((a,b)=>a.d.localeCompare(b.d)||a.machine-b.machine||a.s.localeCompare(b.s));
+  if(!rows.length)return [];
+  const n=v=>v==null?'—':fa(Math.round(v)),total=f=>rows.reduce((t,r)=>t+f(r),0),bad=rows.filter(r=>expected(r)-r.act>=.5).length;
+  const tr=r=>{const k=r.act-expected(r),ok=k>-.5;return el('tr',{},el('th',{textContent:r.d.slice(5)}),...[mname(r.machine),r.s,r.op,r.part,n(r.c1),n(r.c2),n(r.act),n(expected(r)),n(k)].map(t=>el('td',{textContent:t})),el('td',{className:ok?'ok':'bad',textContent:ok?'درست':'کم'+(r.why?'، '+r.why:'')}))};
+  return [el('div',{className:'card'},el('b',{textContent:'لیست ماهانه '+month}),el('small',{textContent:fa(rows.length)+' شیفت، '+fa(rows.length-bad)+' درست، '+fa(bad)+' کم. جدول را به چپ و راست بکش.'}),
+    el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...['روز','دستگاه','شیفت','کارگر','قطعه','ضرب شروع','ضرب پایان','زده','باید','اختلاف','وضعیت'].map(t=>el('th',{textContent:t})))),
+      el('tbody',{},...rows.map(tr),el('tr',{},el('th',{textContent:'جمع'}),...Array(6).fill().map(()=>el('td')),...[total(r=>r.act),total(expected),total(r=>r.act-expected(r))].map(v=>el('td',{textContent:n(v)})),el('td'))))))];
 }
 function renderProd(){
   if(document.activeElement?.closest('#list')&&document.activeElement.tagName==='INPUT')return;
@@ -162,7 +177,7 @@ function renderProd(){
     ...table('عملکرد کارگرها',group(r=>r.op||'بدون نام').sort((a,b)=>a[1].act/a[1].exp-b[1].act/b[1].exp),pct),
     ...table('عملکرد دستگاه‌ها',group((r,d)=>mname(d.machine)),pct),
     ...table('ضایعات هر دستگاه',byScrap((r,d)=>mname(d.machine)),sp),...table('ضایعات هر کارگر',byScrap(r=>r.op||'بدون نام'),sp),...table('ضایعات هر قطعه',byScrap(r=>r.part),sp))]:[];
-  $('#list').replaceChildren(machineTable(docs),...report,...(docs.length?docs.map(doc=>{
+  $('#list').replaceChildren(...monthList(docs,month),machineTable(docs),...report,...(docs.length?docs.map(doc=>{
     const t=sum(doc.rows,diff),late=sum(doc.rows,r=>Math.max(0,-diff(r))*r.sec/60),c=t<-0.5?'bad':'ok';
     const head=el('button',{className:'top',type:'button',ariaExpanded:open===doc.id},
       el('span',{},el('b',{textContent:mname(doc.machine)+' · '+doc.rows[0].d.slice(0,7)}),el('small',{textContent:'واقعی '+fa(Math.round(sum(doc.rows,r=>r.act)))+' از '+fa(Math.round(sum(doc.rows,expected)))+' ضرب'}),el('small',{textContent:'عقب‌ماندگی '+fa(Math.round(late))+' دقیقه'})),
@@ -238,9 +253,9 @@ const liveOf=i=>data.live.find(x=>x.id==='m'+i);
 const progress=l=>Math.max(0,Math.min(1,(Date.now()-l.start)/(l.h*3600000)));
 function finish(i){
   const l=liveOf(i),v=num($('#done').value);
-  if(!(v>=0))return msg('ضرب واقعی دستگاه را بنویس.');
+  if(l.c1!=null?!(v>=l.c1):!(v>=0))return msg(l.c1!=null?'شماره ضرب پایان را بنویس (کمتر از شروع نباشد).':'ضرب واقعی دستگاه را بنویس.');
   show('prod');const f=$('#add'),set=(k,x)=>{f.querySelector('[aria-label="'+k+'"]').value=x};
-  $('#mc').value=i;set('شیفت',l.shift);set('تاریخ',l.d);set('نام قطعه',l.part);set('نام کارگر',l.op);set('ثانیه هر ضرب',l.sec);set('قطعه در هر ضرب',l.cav);set('ساعت کار',l.h);set('ضرب واقعی دستگاه',v);
+  $('#mc').value=i;set('شیفت',l.shift);set('تاریخ',l.d);set('نام قطعه',l.part);set('نام کارگر',l.op);set('ثانیه هر ضرب',l.sec);set('قطعه در هر ضرب',l.cav);set('ساعت کار',l.h);if(l.c1!=null){set('شماره ضرب شروع شیفت',l.c1);set('شماره ضرب پایان شیفت',v);set('ضرب واقعی دستگاه',v-l.c1)}else set('ضرب واقعی دستگاه',v);f.oninput();
   const last=data.prod.flatMap(d=>d.rows).filter(r=>r.part===l.part).pop();if(last){set('وزن قطعه (گرم)',last.g||'');$('#mat').value=data.items.some(x=>x.id===last.mat)?last.mat:''}
   f.scrollIntoView();msg('ضایعات و علت کمبود را چک کن و «ثبت تولید» را بزن.');
 }
@@ -285,16 +300,18 @@ function recent(){
 function panel(i){
   const l=liveOf(i),box=el('div',{className:'card'},el('b',{textContent:mname(i)}));
   if(l){
-    const exp=3600/l.sec*l.h,now=Math.floor(exp*progress(l)),v=el('input',{id:'done',placeholder:'ضرب واقعی دستگاه',inputMode:'decimal',ariaLabel:'ضرب واقعی پایان شیفت'});
-    box.append(el('small',{textContent:l.part+' · '+l.op+' · شروع '+clock(l.start)+' · پایان '+clock(l.start+l.h*3600000)}),el('div',{textContent:'تا الان باید '+fa(now)+' ضرب زده باشد (از '+fa(Math.round(exp))+')'}),v,
+    const exp=3600/l.sec*l.h,now=Math.floor(exp*progress(l)),has=l.c1!=null,lb=has?'شماره ضرب پایان (روی دستگاه)':'ضرب واقعی دستگاه',v=el('input',{id:'done',placeholder:lb,inputMode:'decimal',ariaLabel:has?lb:'ضرب واقعی پایان شیفت'}),res=el('div',{role:'status'});
+    v.oninput=()=>{const x=num(v.value),n=has?x-l.c1:x,ok=exp-n<.5;res.className=ok?'ok':'bad';res.textContent=n>=0?'زده '+fa(n)+' از '+fa(Math.round(exp))+' ضرب، '+(ok?'درست زده ✓':fa(Math.round(exp-n))+' ضرب کم زده'):''};
+    box.append(el('small',{textContent:l.part+' · '+l.op+' · شروع '+clock(l.start)+' · پایان '+clock(l.start+l.h*3600000)}),el('div',{textContent:'تا الان باید '+fa(now)+' ضرب زده باشد (از '+fa(Math.round(exp))+')'}),...(has?[el('small',{textContent:'شماره ضرب شروع: '+fa(l.c1)})]:[]),v,res,
       el('div',{className:'row'},btn('پایان شیفت و ثبت',()=>finish(i),'p'),askDel('live'+i,'لغو شیفت',()=>save('live','m'+i,null))));
   }else{
-    const part=field('قطعه'),op=field('کارگر'),sec=field('ثانیه ضرب','decimal'),cav=field('قطعه در ضرب','decimal'),h=field('مدت شیفت (ساعت)','decimal'),t=el('input',{type:'time',ariaLabel:'ساعت شروع'});
+    const part=field('قطعه'),op=field('کارگر'),sec=field('ثانیه ضرب','decimal'),cav=field('قطعه در ضرب','decimal'),h=field('مدت شیفت (ساعت)','decimal'),t=el('input',{type:'time',ariaLabel:'ساعت شروع'}),c=field('شماره ضرب شروع (روی دستگاه)','decimal');
     const n=new Date();t.value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');h.value='12';
     part.onchange=()=>{const last=data.prod.flatMap(d=>d.rows).filter(r=>r.part===part.value.trim()).pop();if(last){sec.value=last.sec;cav.value=last.cav}};
-    box.append(part,op,el('div',{className:'row'},sec,cav),el('label',{},el('small',{textContent:'ساعت شروع و مدت (ساعت)'}),el('div',{className:'row'},t,h)),btn('شروع شیفت',async()=>{
+    box.append(part,op,el('div',{className:'row'},sec,cav),c,el('label',{},el('small',{textContent:'ساعت شروع و مدت (ساعت)'}),el('div',{className:'row'},t,h)),btn('شروع شیفت',async()=>{
       const [hh,mm]=t.value.split(':').map(Number),start=new Date();start.setHours(hh,mm,0,0);if(start-Date.now()>3600000)start.setDate(start.getDate()-1);
       const b={part:part.value.trim(),op:op.value.trim(),sec:num(sec.value),cav:num(cav.value),h:num(h.value),start:start.getTime(),shift:hh>=7&&hh<19?'روز':'شب',d:parseDate(start.toLocaleDateString('fa-IR-u-ca-persian-nu-latn'))};
+      if(c.value.trim()){b.c1=num(c.value);if(!(b.c1>=0))return msg('شماره ضرب شروع را درست بنویس.')}
       if(isNaN(b.start)||!b.part||!b.op||!(b.sec>0&&b.cav>0&&b.h>0&&b.h<=24))return msg('قطعه، کارگر، ثانیه، تعداد و مدت را کامل بنویس.');
       document.activeElement?.blur();await save('live','m'+i,b)},'p'));
   }
