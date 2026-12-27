@@ -113,7 +113,7 @@ function prodForm(){
     const n=num(act.value),e=3600/num(sec.value)*num(h.value),ok=e-n<.5;res.className=ok?'ok':'bad';
     res.textContent=b<a?'شماره پایان از شروع کمتر است.':n>=0&&isFinite(e)&&e>0?'زده '+fa(n)+' از '+fa(Math.round(e))+' ضرب، '+(ok?'درست زده ✓':fa(Math.round(e-n))+' ضرب کم زده'):''};
   const op=field('نام کارگر'),why=el('select',{ariaLabel:'علت کمبود'},el('option',{value:'',textContent:'علت کمبود (اگر کم زده)'}),...CAUSES.map(x=>el('option',{value:x,textContent:x})));op.setAttribute('list','ops');
-  part.onchange=()=>{const last=data.prod.flatMap(d=>d.rows).filter(r=>r.part===part.value.trim()).pop();if(last){sec.value=last.sec;cav.value=last.cav;g.value=last.g||'';mat.value=data.items.some(x=>x.id===last.mat)?last.mat:''}};
+  part.onchange=()=>{const md=data.molds.find(x=>x.name===part.value.trim());if(md?.sec){sec.value=md.sec;if(md.cav)cav.value=md.cav;mold.value=md.id}const last=data.prod.flatMap(d=>d.rows).filter(r=>r.part===part.value.trim()).pop();if(last){if(!md?.sec){sec.value=last.sec;cav.value=last.cav}g.value=last.g||'';mat.value=data.items.some(x=>x.id===last.mat)?last.mat:''}};
   f.replaceChildren(el('b',{textContent:'ثبت شیفت'}),el('div',{className:'row'},mc,sh),date,part,el('datalist',{id:'parts'}),op,el('datalist',{id:'ops'}),el('div',{className:'row'},sec,cav),el('div',{className:'row'},c1,c2),el('div',{className:'row'},h,act),res,el('div',{className:'row'},scrap,g),mat,why,mold,el('button',{className:'p',textContent:'ثبت تولید'}));
   moldOptions();matOptions();
   f.oninput=verdict;
@@ -320,7 +320,7 @@ function panel(i){
 function renderHome(){
   if(document.activeElement?.closest('#list')&&document.activeElement.tagName==='INPUT')return;
   const today_=parseDate(isoDay()),alerts=[];
-  const low=data.items.filter(x=>stock(x)<0||(x.min>0&&stock(x)<=x.min)).length,mold=data.molds.filter(x=>stock(x)>=x.every*.9).length,late=data.orders.filter(o=>sent(o)<o.qty&&o.due<today_).length,done=data.live.filter(l=>progress(l)>=1).length;
+  const low=data.items.filter(x=>stock(x)<0||(x.min>0&&stock(x)<=x.min)).length,mold=data.molds.filter(x=>x.every>0&&stock(x)>=x.every*.9).length,late=data.orders.filter(o=>sent(o)<o.qty&&o.due<today_).length,done=data.live.filter(l=>progress(l)>=1).length;
   if(done)alerts.push(fa(done)+' شیفت تمام شده و ثبت نشده');if(low)alerts.push(fa(low)+' کالا رو به اتمام');if(mold)alerts.push(fa(mold)+' قالب نزدیک سرویس');if(late)alerts.push(fa(late)+' سفارش دیر شده');
   if(sel){$('#list').replaceChildren(...detail(sel));return}
   const tiles=[1,2,3,4,5,6,7,8].map(i=>{const l=liveOf(i),pr=l?progress(l):0,state=!l?'idle':pr>=1?'done':'run',bar=el('i');bar.style.width=pr*100+'%';
@@ -444,30 +444,70 @@ function addForm(){
   const f=$('#add'),isI=tab==='items';
   const name=field(isI?'نام کارتن یا ماده':'نام قالب'), a=field(isI?'موجودی فعلی':'سرویس هر چند ضرب؟','decimal'), b=field(isI?'حداقل موجودی':'ضرب از آخرین سرویس','decimal');
   const type=el('select',{ariaLabel:'نوع'},el('option',{value:'کارتن',textContent:'کارتن'}),el('option',{value:'کیلو',textContent:'مواد (کیلو)'}));
-  f.replaceChildren(el('b',{textContent:isI?'کالای جدید':'قالب جدید'}),name,...(isI?[type]:[]),el('div',{className:'row'},a,b),el('button',{className:'p',textContent:'اضافه کن'}));
+  const sec=field('ثانیه هر ضرب','decimal'),cav=field('قطعه در هر ضرب (اختیاری)','decimal');
+  if(!isI)a.placeholder=a.ariaLabel='سرویس هر چند ضرب؟ (اختیاری)';
+  f.replaceChildren(el('b',{textContent:isI?'کالای جدید':'قالب جدید'}),name,...(isI?[type]:[sec,cav]),el('div',{className:'row'},a,b),el('button',{className:'p',textContent:'اضافه کن'}));
   f.onsubmit=async e=>{e.preventDefault();
     const n=name.value.trim(),x=num(a.value||0),y=num(b.value||0);
     if(!n)return msg('نام را بنویس.');
-    if(isNaN(x)||isNaN(y)||y<0||(!isI&&!(x>0)))return msg(isI?'عددها را درست بنویس.':'تعداد ضرب هر سرویس را بنویس.');
+    const t=num(sec.value),k=num(cav.value||0);
+    if(isNaN(x)||isNaN(y)||y<0||(!isI&&x<0))return msg('عددها را درست بنویس.');
+    if(!isI&&!(t>0&&k>=0))return msg('ثانیه هر ضرب را بنویس.');
     if(data[tab].some(i=>i.name===n))return msg('این نام قبلاً ثبت شده است.');
-    if(await save(tab,null,isI?{name:n,unit:type.value,min:y,base:x,log:[]}:{name:n,every:x,base:y,log:[],served:''}))f.reset();
+    if(await save(tab,null,isI?{name:n,unit:type.value,min:y,base:x,log:[]}:{name:n,sec:t,cav:k,every:x,base:y,log:[],served:''}))f.reset();
   };
 }
 function level(x){
   if(tab==='items'){const s=stock(x);return s<0?['bad','منفی است']:s<=x.min&&x.min>0?['bad','رو به اتمام']:['ok','کافی']}
-  const r=stock(x)/x.every;return r>=1?['bad','وقت سرویس است']:r>=.9?['warn','نزدیک سرویس']:['ok','سالم']
+  if(!(x.every>0))return ['ok',''];const r=stock(x)/x.every;return r>=1?['bad','وقت سرویس است']:r>=.9?['warn','نزدیک سرویس']:['ok','سالم']
+}
+function makePdf(pages){
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const add=v=>{const u=typeof v==='string'?enc.encode(v):v;parts.push(u);len+=u.length};
+  const obj=(n,...body)=>{off[n]=len;add(n+' 0 obj\n');body.forEach(add);add('\nendobj\n')};
+  add('%PDF-1.4\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
+  pages.forEach((p,i)=>{const n=3+i*3,draw='q 595 0 0 842 0 0 cm /I Do Q';
+    obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');
+    obj(n+1,'<</Length '+draw.length+'>>\nstream\n'+draw+'\nendstream');
+    obj(n+2,'<</Type/XObject/Subtype/Image/Width '+p.w+'/Height '+p.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.jpg.length+'>>\nstream\n',p.jpg,'\nendstream')});
+  const x=len,count=3+pages.length*3;
+  add('xref\n0 '+count+'\n0000000000 65535 f \n');for(let i=1;i<count;i++)add(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  add('trailer\n<</Size '+count+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+function moldPages(molds){
+  const W=1240,H=1754,PER=26,cols=[['ردیف',90],['نام قالب',430],['ثانیه هر ضرب',190],['قطعه در ضرب',180],['ضرب در ۱۲ ساعت',230]],pages=[],total=Math.ceil(molds.length/PER);
+  for(let n=0;n<total;n++){
+    const c=el('canvas',{width:W,height:H}),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.direction='rtl';g.textAlign='center';g.textBaseline='middle';
+    g.font='bold 42px Vazirmatn,Tahoma,sans-serif';g.fillText('آلا پلاستیک - ثانیه قالب‌ها',W/2,80);
+    g.font='26px Vazirmatn,Tahoma,sans-serif';g.fillText('تاریخ '+today()+(total>1?'   صفحه '+fa(n+1)+' از '+fa(total):''),W/2,140);
+    const row=(cells,y,bold)=>{let x=W-60;g.font=(bold?'bold ':'')+'26px Vazirmatn,Tahoma,sans-serif';cells.forEach((t,i)=>{const w=cols[i][1];x-=w;g.strokeRect(x,y,w,56);g.fillText(t,x+w/2,y+30,w-16)})};
+    g.lineWidth=2;row(cols.map(v=>v[0]),190,true);
+    molds.slice(n*PER,(n+1)*PER).forEach((m,i)=>row([fa(n*PER+i+1),m.name,m.sec?fa(m.sec):'',m.cav?fa(m.cav):'',m.sec?fa(Math.floor(3600/m.sec*12)):''],246+i*56));
+    const b=atob(c.toDataURL('image/jpeg',.92).split(',')[1]);pages.push({w:W,h:H,jpg:Uint8Array.from(b,ch=>ch.charCodeAt(0))});
+  }
+  return pages;
+}
+function printCard(molds){
+  return el('div',{className:'card'},el('b',{textContent:'پرینت ثانیه قالب‌ها'}),el('small',{textContent:'فایل PDF در دانلودهای گوشی ذخیره می‌شود. آن را باز کن و پرینت بگیر.'}),
+    btn('ساخت فایل PDF',()=>{const a=el('a',{href:URL.createObjectURL(makePdf(moldPages(molds))),download:'ghaleb-'+latin(today()).replaceAll('/','-')+'.pdf'});document.body.append(a);a.click();a.remove();msg('فایل PDF ساخته شد. در دانلودها پیدایش کن.')},'p'));
 }
 function card(x){
   const isI=tab==='items',s=stock(x),[c,t]=level(x);
   const head=el('button',{className:'top',type:'button',ariaExpanded:open===x.id},
-    el('span',{},el('b',{textContent:x.name}),el('small',{className:c,textContent:t+(isI?'':' · مانده '+fa(Math.max(0,x.every-s))+' ضرب')})),
+    el('span',{},el('b',{textContent:x.name}),el('small',{className:c,textContent:isI?t:[x.sec?fa(x.sec)+' ثانیه':'ثانیه ثبت نشده',x.every>0?t+'، مانده '+fa(Math.max(0,x.every-s))+' ضرب':''].filter(Boolean).join('، ')})),
     el('span',{className:'num '+c},fa(s),el('small',{textContent:isI?x.unit:'ضرب'})));
   head.onclick=()=>{open=open===x.id?null:x.id;confirmDel=null;render()};
   const box=el('div',{className:'card'},head);
-  if(!isI){const i=el('i');i.style.width=Math.min(100,s/x.every*100)+'%';box.append(el('div',{className:'bar '+c},i))}
+  if(!isI&&x.every>0){const i=el('i');i.style.width=Math.min(100,s/x.every*100)+'%';box.append(el('div',{className:'bar '+c},i))}
   if(open!==x.id)return box;
   const q=field(isI?'تعداد / مقدار':'تعداد ضرب این شیفت','decimal'),note=field(isI?'توضیح (اختیاری)':'دستگاه / توضیح (اختیاری)');
   const act=async sign=>{const v=num(q.value);if(!(v>0))return msg('یک عدد بزرگ‌تر از صفر بنویس.');const b=copy(x);push(b,{q:sign*v,d:today(),n:note.value.trim()});if(await save(tab,x.id,b)){q.value=note.value=''}};
+  if(!isI){const sec=field('ثانیه هر ضرب','decimal'),cav=field('قطعه در هر ضرب','decimal');sec.value=x.sec||'';cav.value=x.cav||'';
+    box.append(el('div',{className:'row'},el('label',{},el('small',{textContent:'ثانیه هر ضرب'}),sec),el('label',{},el('small',{textContent:'قطعه در هر ضرب'}),cav)),
+      btn('ذخیره ثانیه',async()=>{const t=num(sec.value),k=num(cav.value||0);if(!(t>0&&k>=0))return msg('ثانیه را درست بنویس.');document.activeElement?.blur();if(await save('molds',x.id,{...copy(x),sec:t,cav:k}))msg('ذخیره شد.')}))}
   box.append(q,note,el('div',{className:'row'},...(isI?[btn('ثبت ورود',()=>act(1),'p'),btn('ثبت خروج',()=>act(-1))]:[btn('ثبت ضرب',()=>act(1),'p'),
     btn('سرویس شد',()=>{const b=copy(x);b.base=0;b.log=[];b.served=today();save(tab,x.id,b)})])));
   if(x.served)box.append(el('small',{textContent:'آخرین سرویس: '+x.served}));
@@ -490,7 +530,7 @@ function render(){
   const q=$('#q').value.trim(),rank={bad:0,warn:1,ok:2};
   const shown=all.filter(x=>x.name.includes(q)).sort((a,b)=>rank[level(a)[0]]-rank[level(b)[0]]);
   if(shown.length&&document.activeElement?.closest('#list')&&document.activeElement.tagName==='INPUT')return;
-  $('#list').replaceChildren(...(shown.length?shown.map(card):[el('div',{className:'card',textContent:all.length?'چیزی با این نام پیدا نشد.':tab==='items'?'هنوز کالایی ثبت نشده. از فرم بالا اولین کارتن یا ماده را اضافه کن.':'هنوز قالبی ثبت نشده. از فرم بالا اولین قالب را اضافه کن.'})]));
+  $('#list').replaceChildren(...(tab==='molds'&&all.length?[printCard(all)]:[]),...(shown.length?shown.map(card):[el('div',{className:'card',textContent:all.length?'چیزی با این نام پیدا نشد.':tab==='items'?'هنوز کالایی ثبت نشده. از فرم بالا اولین کارتن یا ماده را اضافه کن.':'هنوز قالبی ثبت نشده. از فرم بالا اولین قالب را اضافه کن.'})]));
 }
 function show(t){tab=t;sel=null;open=null;msg('');$('#t1').ariaPressed=t==='items';$('#t2').ariaPressed=t==='molds';$('#t0').ariaPressed=t==='home';$('#t3').ariaPressed=t==='prod';$('#t4').ariaPressed=t==='orders';$('#t5').ariaPressed=t==='costs';$('#t6').ariaPressed=t==='pay';payOpen=null;payBuilt=null;$('#sum').textContent='';$('#q').value=t==='prod'?isoDay().split('/').slice(0,2).map((v,i)=>i?v.padStart(2,'0'):v).join('/'):'';$('#q').placeholder=t==='prod'?'ماه گزارش، مثل 1405/10':'جستجوی نام';$('#list').replaceChildren(el('div',{className:'card',textContent:'در حال خواندن اطلاعات…'}));addForm();render()}
 $('#t0').onclick=()=>show('home');$('#t3').onclick=()=>show('prod');$('#t4').onclick=()=>show('orders');$('#t5').onclick=()=>show('costs');$('#t6').onclick=()=>show('pay');$('#t1').onclick=()=>show('items');$('#t2').onclick=()=>show('molds');$('#q').oninput=render;
