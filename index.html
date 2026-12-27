@@ -39,15 +39,15 @@ ul{list-style:none;margin:0;padding:0;font-size:13px}li{align-items:center;displ
 .run .pel{animation:pel .9s linear infinite}.run .glow{animation:glow 1.6s ease-in-out infinite alternate}.run .belt{animation:belt 1s linear infinite}
 .run .lamp-g{opacity:1;animation:blink 2s ease-in-out infinite}.done .lamp-y{opacity:1;animation:blink 1s steps(2) infinite}
 .run .idle-t{opacity:0}.run .p1{animation:ph1 var(--cyc) steps(1) var(--off) infinite}.run .p2{animation:ph2 var(--cyc) steps(1) var(--off) infinite}.run .p3{animation:ph3 var(--cyc) steps(1) var(--off) infinite}.run .p4{animation:ph4 var(--cyc) steps(1) var(--off) infinite}
-@keyframes mv{0%{transform:translateX(0)}15%,72%{transform:translateX(34px)}86%,100%{transform:translateX(0)}}
-@keyframes ram{0%{transform:scaleX(1)}15%,72%{transform:scaleX(1.81)}86%,100%{transform:scaleX(1)}}
-@keyframes inj{0%,18%{transform:translateX(0)}34%,44%{transform:translateX(-20px)}66%,100%{transform:translateX(0)}}
-@keyframes melt{0%,20%{opacity:0}34%,72%{opacity:1}78%,100%{opacity:0}}
-@keyframes part{0%,82%{opacity:0;transform:translate(0,0)}86%{opacity:1;transform:translate(0,0)}98%{opacity:1;transform:translate(0,62px) rotate(25deg)}100%{opacity:0;transform:translate(0,66px)}}
+@keyframes mv{0%{transform:translateX(0)}12%,62%{transform:translateX(34px)}72%,100%{transform:translateX(0)}}
+@keyframes ram{0%{transform:scaleX(1)}12%,62%{transform:scaleX(1.81)}72%,100%{transform:scaleX(1)}}
+@keyframes inj{0%,14%{transform:translateX(0)}28%,36%{transform:translateX(-20px)}58%,100%{transform:translateX(0)}}
+@keyframes melt{0%,15%{opacity:0}30%,58%{opacity:1}64%,100%{opacity:0}}
+@keyframes part{0%,72%{opacity:0;transform:translate(0,0)}74%{opacity:1;transform:translate(0,0)}92%{opacity:1;transform:translate(0,62px) rotate(25deg)}96%,100%{opacity:0;transform:translate(0,66px)}}
 @keyframes spin{to{stroke-dashoffset:-18}}@keyframes belt{to{stroke-dashoffset:-14}}
 @keyframes pel{from{transform:translateY(-4px)}to{transform:translateY(12px)}}
 @keyframes glow{from{opacity:.25}to{opacity:.9}}@keyframes blink{50%{opacity:.45}}
-@keyframes ph1{0%{opacity:1}18%,100%{opacity:0}}@keyframes ph2{0%{opacity:0}18%{opacity:1}45%,100%{opacity:0}}@keyframes ph3{0%{opacity:0}45%{opacity:1}72%,100%{opacity:0}}@keyframes ph4{0%{opacity:0}72%,100%{opacity:1}}
+@keyframes ph1{0%{opacity:1}14%,100%{opacity:0}}@keyframes ph2{0%{opacity:0}14%{opacity:1}36%,100%{opacity:0}}@keyframes ph3{0%{opacity:0}36%{opacity:1}62%,100%{opacity:0}}@keyframes ph4{0%{opacity:0}62%,100%{opacity:1}}
 .big{font-size:34px;font-weight:800}.photo{width:100%;max-height:220px;object-fit:contain;border-radius:8px}@media (prefers-reduced-motion:reduce){.run *{animation:none!important}}
 #msg{color:var(--bad);font-weight:600}
 
@@ -64,12 +64,35 @@ body{padding-bottom:104px;background:radial-gradient(90% 40% at 50% 0,#17303a,tr
 #msg{position:fixed;inset-inline:16px;bottom:84px;z-index:10;background:#22303f;color:#fff;border:1px solid var(--acc);border-radius:12px;padding:10px 14px;text-align:center;box-shadow:0 8px 24px #0008}#msg:empty{display:none}
 @keyframes hop{40%{transform:translateY(-6px) scale(1.15)}}@keyframes rise{from{opacity:0;transform:translateY(16px)}}@keyframes shine{60%,100%{transform:translateX(100%)}}@keyframes grow{from{transform:scaleY(0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.im .rb-part,.im .mold-part,.im .belt-part,.im .steam{opacity:0}
+.run .rb-x{animation:rbx var(--cyc) ease-in-out var(--off) infinite}.run .rb-arm{animation:rba var(--cyc) ease-in-out var(--off) infinite}.run .rb-grip{animation:rbg var(--cyc) ease-in-out var(--off) infinite}
+.run .rb-part{animation:rbp var(--cyc) linear var(--off) infinite}.run .mold-part{animation:mp var(--cyc) linear var(--off) infinite}.run .belt-part{animation:bp var(--cyc) linear var(--off) infinite}.run .steam{animation:steam var(--cyc) ease-out var(--off) infinite}
+.run .gear{animation:turn 2s linear infinite}
+.phases{display:grid;grid-template-columns:14fr 22fr 26fr 38fr;gap:2px;font-size:11px;text-align:center;color:var(--mute);position:relative;overflow:hidden}.phases span{background:#1d2733;padding:3px 0;border-radius:4px}.phases i{position:absolute;top:0;bottom:0;left:0;width:100%;pointer-events:none}
+.phases.run i{animation:cur var(--cyc) linear var(--off) infinite}.phases i::after{content:'';position:absolute;top:0;bottom:0;right:0;width:3px;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+@keyframes rbx{0%{transform:translateX(-62px)}10%,83%{transform:translateX(0)}89%,100%{transform:translateX(-62px)}}
+@keyframes rba{0%{transform:scaleY(2)}10%,69%{transform:scaleY(1.4)}76%,79%{transform:scaleY(5)}83%,89%{transform:scaleY(1.6)}94%,96%{transform:scaleY(13.6)}100%{transform:scaleY(2)}}
+@keyframes rbg{0%{transform:translateY(20px)}10%,69%{transform:translateY(14px)}76%,79%{transform:translateY(50px)}83%,89%{transform:translateY(16px)}94%,96%{transform:translateY(136px)}100%{transform:translateY(20px)}}
+@keyframes rbp{0%,77%{opacity:0}78%,95%{opacity:1}96%,100%{opacity:0}}
+@keyframes mp{0%,45%{opacity:0}62%,77%{opacity:1}78%,100%{opacity:0}}
+@keyframes bp{0%{opacity:1;transform:translate(-8px,0)}14%{opacity:1;transform:translate(-40px,0)}20%{opacity:0;transform:translate(-46px,14px)}21%,94%{opacity:0;transform:translate(0,0)}95%,99%{opacity:1;transform:translate(0,0)}100%{opacity:1;transform:translate(-8px,0)}}
+@keyframes steam{0%,62%{opacity:0;transform:translateY(0)}70%{opacity:.7}86%,100%{opacity:0;transform:translateY(-18px)}}
+@keyframes turn{to{transform:rotate(360deg)}}@keyframes cur{from{transform:translateX(100%)}to{transform:translateX(0)}}
+/* right-to-left cursor */
+.phases.run i{animation-name:curr}@keyframes curr{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.phases i::after{right:auto;left:0}
+.hall.tv{position:fixed;inset:0;z-index:20;overflow:auto;align-content:start;grid-auto-rows:max-content;border-radius:0;padding:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.hall.tv .tv-x{grid-column:1/-1}
+.fab{position:fixed;z-index:11;left:14px;bottom:84px;width:58px;height:58px;border-radius:50%;border:0;padding:0;font-size:26px;background:linear-gradient(135deg,#35d0ba,#1b8f86);box-shadow:0 8px 24px #35d0ba66}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:30;max-height:82vh;overflow:auto;background:#111a23;border-top:2px solid var(--acc);border-radius:20px 20px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;box-shadow:0 -12px 40px #000a;animation:up .3s ease-out}@keyframes up{from{transform:translateY(100%)}}
+#msg{bottom:152px;z-index:40}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <script>
 /* ذخیره روی خود گوشی */
-(()=>{const KEY='kargah-v1',COLS=['items','molds','prod','cfg','orders','costs','live','photos','workers','att'],L={};
+(()=>{const KEY='kargah-v1',COLS=['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes'],L={};
 const read=()=>{const t=localStorage.getItem(KEY);return t?JSON.parse(t):{}};
 const emit=c=>{if(L[c]){const s=read()[c]||{};L[c]({metadata:{fromCache:false},docs:Object.entries(s).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))}))})}};
 const write=(c,id,d)=>{const s=read();s[c]=s[c]||{};if(d)s[c][id]=d;else delete s[c][id];localStorage.setItem(KEY,JSON.stringify(s));emit(c)};
@@ -83,7 +106,7 @@ window.restore=async input=>{const m=document.getElementById('bmsg');try{const s
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 <main>
-<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۵</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
+<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۶</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
 <nav class="nav"><button id="t0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>خانه</span></button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h4v16zM7 17h2M13 17h2"/></svg><span>تولید</span></button><button id="t1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>انبار</span></button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-5 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>قالب</span></button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h6"/></svg><span>سفارش</span></button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>قیمت</span></button><button id="t6" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01"/></svg><span>حقوق</span></button></nav>
 <div id="msg" role="status"></div>
 <div id="sum"></div>
@@ -99,7 +122,7 @@ const $=s=>document.querySelector(s), el=(t,a={},...k)=>{const e=document.create
 const num=v=>{const s=String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\s]/g,'').replace('٫','.');return s===''?NaN:Number(s)};
 const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2}), today=()=>new Date().toLocaleDateString('fa-IR-u-ca-persian');
 const msg=t=>$('#msg').textContent=t;
-let tab='home', sel=null, data={items:[],molds:[],prod:[],cfg:[],orders:[],costs:[],live:[],photos:[],workers:[],att:[]}, ready={}, open=null, busy=false, confirmDel=null;
+let tv=false,tab='home', sel=null, data={items:[],molds:[],prod:[],cfg:[],orders:[],costs:[],live:[],photos:[],workers:[],att:[],notes:[]}, ready={}, open=null, busy=false, confirmDel=null;
 const db=await window.claude?.use('db');
 if(!db){$('#list').replaceChildren(el('div',{className:'card',textContent:'ذخیره‌سازی در دسترس نیست.'}));$('#add').hidden=true;return}
 const stock=x=>x.base+x.log.reduce((s,m)=>s+m.q,0);
@@ -352,7 +375,7 @@ function machine(l,state,big){
   +'<rect x="166" y="56" width="16" height="70" rx="3" fill="url(#gB)"/><rect x="144" y="68" width="22" height="44" rx="2" fill="url(#gS)"/>'
   +'<path class="melt" d="M182 90h-24M158 76v28" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round" fill="none"/>'
   // قطعه
-  +'<g class="part"><rect x="128" y="84" width="14" height="16" rx="3" fill="var(--acc)"/></g>'
+  +(big?'':'<g class="part"><rect x="128" y="84" width="14" height="16" rx="3" fill="var(--acc)"/></g>')
   // محفظه تزریق
   +'<path d="M182 86l10-3v14l-10-3z" fill="#8fa0b0"/><rect x="192" y="79" width="96" height="22" rx="4" fill="url(#gS)"/>'
   +[198,218,238,258].map(x=>'<rect x="'+x+'" y="76" width="14" height="28" rx="3" fill="#35475a"/><rect class="glow" x="'+(x+2)+'" y="78" width="10" height="24" rx="2" fill="#ff6a2b" style="animation-delay:'+(x%7)/10+'s"/>').join('')
@@ -367,6 +390,13 @@ function machine(l,state,big){
   +'<g text-anchor="middle" font-family="Vazirmatn,Tahoma" font-size="13" font-weight="800" fill="#4fd98b" direction="rtl"><text class="idle-t" x="162" y="32" fill="'+(state==='done'?'#ffb454':'#5d6d7e')+'">'+(state==='done'?'تمام شد':'خاموش')+'</text><text class="phase p1" x="162" y="32">بستن قالب</text><text class="phase p2" x="162" y="32">تزریق</text><text class="phase p3" x="162" y="32">خنک شدن</text><text class="phase p4" x="162" y="32">پران</text></g>'
   // جعبه و نوار زیر قالب
   +(big?'<path class="belt" d="M70 190h200" stroke="#5d6d7e" stroke-width="6" stroke-dasharray="8 6"/><path d="M108 164h56l-6 36h-44z" fill="#b98449"/><path d="M108 164h56v6h-56z" fill="#d8a66a"/>':'')
+  +(big?'<g class="mold-part"><rect x="134" y="82" width="10" height="18" rx="3" fill="var(--acc)"/></g>'
+    +'<g class="steam" fill="#cfe3f0"><circle cx="124" cy="72" r="5"/><circle cx="134" cy="66" r="7"/><circle cx="142" cy="74" r="4"/></g>'
+    +'<g class="belt-part"><rect x="56" y="176" width="14" height="12" rx="3" fill="var(--acc)"/></g>'
+    +'<rect x="6" y="50" width="4" height="0" /><rect x="40" y="52" width="112" height="6" rx="3" fill="url(#gS)"/>'
+    +'<g class="rb-x"><rect x="116" y="49" width="20" height="12" rx="3" fill="url(#gO)"/><rect class="rb-arm" style="transform-origin:126px 58px" x="123" y="58" width="6" height="10" fill="url(#gS)"/>'
+    +'<g class="rb-grip"><rect x="117" y="56" width="18" height="6" rx="2" fill="url(#gO)"/><path d="M119 61v7M133 61v7" stroke="#cfd9e2" stroke-width="3"/><rect class="rb-part" x="121" y="62" width="10" height="14" rx="3" fill="var(--acc)"/></g></g>'
+    +'<g class="gear" style="transform-origin:330px 144px"><circle cx="330" cy="144" r="8" fill="none" stroke="#5d6d7e" stroke-width="4" stroke-dasharray="4 3"/></g>':'')
   +'</svg>';
   const sec=l?l.sec:20;n.style.setProperty('--cyc',sec+'s');n.style.setProperty('--off',(l?-(((Date.now()-l.start)/1000)%sec):0)+'s');
   return n;
@@ -382,6 +412,7 @@ function detail(i){
   const l=liveOf(i),pr=l?progress(l):0,on=!!l&&pr<1,left=l?Math.max(0,Math.ceil((l.start+l.h*3600000-Date.now())/60000)):0;
   const top=el('div',{className:'card'},btn('بازگشت',()=>{sel=null;document.activeElement?.blur();render()}),el('b',{textContent:mname(i)}),
     el('div',{className:on?'ok':l?'warn':'',textContent:!l?'خاموش':on?'روشن، '+fa(left)+' دقیقه مانده':'زمان شیفت تمام شده'}),el('div',{className:'stage'},machine(l,on?'run':l?'done':'idle',true)));
+  if(on){const ph=el('div',{className:'phases run'},...['بستن','تزریق','خنک شدن','باز شدن و برداشتن'].map(t=>el('span',{textContent:t})),el('i'));ph.style.setProperty('--cyc',l.sec+'s');ph.style.setProperty('--off',-(((Date.now()-l.start)/1000)%l.sec)+'s');top.append(ph)}
   if(l)top.append(el('div',{className:'row'},el('div',{},el('small',{textContent:'ضرب تا الان (از روی زمان)'}),el('b',{className:'num ok',id:'cnt',textContent:fa(shots(l))})),el('div',{},el('small',{textContent:'ثانیه هر ضرب'}),el('b',{className:'num',textContent:fa(l.sec)}))));
   if(l){const bar=el('i');bar.style.width=pr*100+'%';top.append(el('div',{className:'big ok',textContent:fa(Math.floor(pr*100))+'٪'}),el('div',{className:'bar ok'},bar));
     const ph=data.photos.find(x=>x.id===photoId(l.part)),file=el('input',{type:'file',accept:'image/*',ariaLabel:'عکس قطعه'});file.onchange=()=>file.files[0]&&addPhoto(l.part,file.files[0]);
@@ -434,14 +465,14 @@ function renderHome(){
   if(done)alerts.push(fa(done)+' شیفت تمام شده و ثبت نشده');if(low)alerts.push(fa(low)+' کالا رو به اتمام');if(mold)alerts.push(fa(mold)+' قالب نزدیک سرویس');if(late)alerts.push(fa(late)+' سفارش دیر شده');
   if(sel){$('#list').replaceChildren(...detail(sel));return}
   const tiles=[1,2,3,4,5,6,7,8].map(i=>{const l=liveOf(i),pr=l?progress(l):0,state=!l?'idle':pr>=1?'done':'run',bar=el('i');bar.style.width=pr*100+'%';
-    return el('button',{type:'button',className:'tile'+(state==='run'?' on':''),ariaPressed:String(sel===i),onclick:()=>{sel=i;confirmDel=null;msg('');document.activeElement?.blur();render();scrollTo(0,0)}},
+    return el('button',{type:'button',className:'tile'+(state==='run'?' on':''),ariaPressed:String(sel===i),onclick:()=>{tv=false;sel=i;confirmDel=null;msg('');document.activeElement?.blur();render();scrollTo(0,0)}},
       el('div',{className:'row'},el('span',{textContent:mname(i)}),el('b',{className:state==='done'?'warn':l?'ok':'',textContent:l?fa(Math.floor(pr*100))+'٪':'—'})),machine(l,state,false),el('span',{textContent:l?l.part+'، پایان '+clock(l.start+l.h*3600000):'خاموش'}),el('div',{className:'bar ok'},bar))});
   const shelf=(title,unit)=>{const all=data.items.filter(x=>x.unit===unit);return el('div',{className:'card'},el('b',{textContent:title}),all.length?el('div',{className:'shelf'},...all.map(x=>{const q=stock(x),c=q<0||(x.min>0&&q<=x.min)?'bad':'ok',n=document.createElement('div');
     n.innerHTML=unit==='کیلو'?'<svg viewBox="0 0 40 40" width="40" aria-hidden="true"><path d="M9 8h22l-3 5c6 6 8 24 3 24H9c-5 0-3-18 3-24z" fill="#c9d4de"/><rect x="12" y="22" width="16" height="7" fill="var(--orange)"/></svg>':'<svg viewBox="0 0 40 40" width="40" aria-hidden="true"><path d="M5 13l15-7 15 7-15 7z" fill="#d8a66a"/><path d="M5 13v18l15 7V20z" fill="#b98449"/><path d="M35 13v18l-15 7V20z" fill="#9d6c37"/></svg>';
     return el('div',{className:'tile'},n.firstChild,el('span',{textContent:x.name}),el('b',{className:c,textContent:fa(q)}))})):el('small',{textContent:'از بخش «انبار» اضافه کن.'}))};
   $('#sum').textContent='';
-  $('#list').replaceChildren(hero(),...(alerts.length?[el('div',{className:'card'},...alerts.map(t=>el('div',{className:'warn',textContent:'⚠ '+t})))]:[]),
-    el('b',{textContent:'سالن تولید، '+fa(data.live.filter(l=>progress(l)<1).length)+' از ۸ روشن'}),el('div',{className:'hall'},...tiles),
+  $('#list').replaceChildren(hero(),...(data.notes.length?[el('div',{className:'card'},el('b',{textContent:'📝 یادداشت شیفت'}),el('ul',{},...lastNotes(3).map(n=>el('li',{},el('span',{textContent:n.text},el('small',{textContent:n.d+'، '+clock(n.t)})))))) ]:[]),...(alerts.length?[el('div',{className:'card'},...alerts.map(t=>el('div',{className:'warn',textContent:'⚠ '+t})))]:[]),
+    el('b',{textContent:'سالن تولید، '+fa(data.live.filter(l=>progress(l)<1).length)+' از ۸ روشن'}),el('div',{className:'hall'+(tv?' tv':'')},...(tv?[el('div',{className:'tv-x'},btn('بستن نمای سالن',()=>{tv=false;render()},'p'))]:[]),...tiles),btn('⛶ نمایش تمام‌صفحه سالن',()=>{tv=true;render()}),
     el('small',{textContent:'برای شروع یا پایان شیفت روی دستگاه بزن. درصد از روی زمان حساب می‌شود.'}),bestCard(today_.slice(0,7)),outageCard(),shelf('قفسه مواد (کیلو)','کیلو'),shelf('قفسه کارتن','کارتن'),recent());
 }
 /* حقوق */
@@ -568,6 +599,7 @@ function reportText(){
   if(done.length){L.push('','شیفت‌های ثبت‌شده:');for(const r of done){const k=Math.round(expected(r)-r.act);L.push('• '+mname(r.machine)+' ('+r.op+'): '+fa(r.act)+' ضرب، '+(k>0?fa(k)+' کم'+(r.why?' ('+r.why+')':''):'درست'))}}
   const low=data.items.filter(x=>stock(x)<0||(x.min>0&&stock(x)<=x.min)),mold=data.molds.filter(x=>x.every>0&&stock(x)>=x.every*.9),late=data.orders.filter(o=>sent(o)<o.qty&&o.due<d);
   if(low.length||mold.length||late.length){L.push('','هشدارها:');for(const x of low)L.push('• رو به اتمام: '+x.name+' ('+fa(stock(x))+' '+x.unit+')');for(const x of mold)L.push('• سرویس قالب: '+x.name);for(const o of late)L.push('• سفارش دیر شده: '+o.cust+'، '+o.item)}
+  const nt=data.notes.filter(n=>n.d===d);if(nt.length){L.push('','یادداشت‌ها:');for(const n of nt)L.push('• '+n.text)}
   return L.join('\n');
 }
 async function sendReport(){
@@ -597,6 +629,43 @@ setInterval(()=>{
   if(armed&&fresh.length){beep();toast('شیفت تمام شد: '+fresh.map(l=>mname(+l.id.slice(1))).join('، '));if(tab==='home')render()}armed=true;
   if(tab==='home'&&!sel){const v=stats();for(const [k] of STATS){const n=$('#st-'+k);if(n)count(n,k,v[k])}}
 },3000);
+/* کمک‌دست */
+const lastNotes=k=>[...data.notes].sort((a,b)=>b.t-a.t).slice(0,k);
+let helpTab=0,sheetEl=null;
+function closeHelp(){sheetEl?.remove();sheetEl=null}
+const lab=(t,e)=>el('label',{},el('small',{textContent:t}),e);
+function orderCalc(box){
+  const names=[...new Set([...data.molds,...data.costs].map(x=>x.name))];
+  const pick=el('select',{ariaLabel:'محصول'},el('option',{value:'',textContent:'محصول ثبت‌شده (اختیاری)'}),...names.map(n=>el('option',{value:n,textContent:n})));
+  const F=[['q','تعداد کارتن سفارش'],['n','قطعه در هر کارتن'],['sec','ثانیه هر ضرب'],['cav','قطعه در هر ضرب'],['g','وزن هر قطعه (گرم)'],['m','چند دستگاه همزمان']],inp=Object.fromEntries(F.map(([k,l])=>[k,field(l,'decimal')])),out=el('div',{role:'status'});
+  inp.m.value=1;
+  pick.onchange=()=>{const md=data.molds.find(x=>x.name===pick.value),c=data.costs.find(x=>x.name===pick.value),last=data.prod.flatMap(d=>d.rows).filter(r=>r.part===pick.value).pop();
+    for(const k of ['n','sec','cav','g']){const v=md?.[k]||c?.[k]||last?.[k];if(v)inp[k].value=v}calc_()};
+  const calc_=()=>{const v=Object.fromEntries(F.map(([k])=>[k,num(inp[k].value)]));
+    if(!(v.q>0&&v.n>0&&v.sec>0&&v.cav>0&&v.m>0)){out.replaceChildren(el('small',{textContent:'کارتن، قطعه در کارتن، ثانیه و قطعه در ضرب را بنویس.'}));return}
+    const pcs=v.q*v.n,sh=Math.ceil(pcs/v.cav),h=sh*v.sec/3600/v.m,end=new Date(Date.now()+h*3600000);
+    out.replaceChildren(el('ul',{},...[['قطعه لازم',fa(pcs)],['ضرب لازم',fa(sh)],['ساعت کار',fa(Math.ceil(h*10)/10)],['شیفت ۱۲ ساعته',fa(Math.ceil(h/12*10)/10)],...(v.g>0?[['مواد لازم (کیلو)',fa(Math.ceil(pcs*v.g/1000))]]:[]),['اگر الان شروع شود و بی‌وقفه کار کند',end.toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long'})+'، '+clock(end.getTime())]].map(([a,b])=>el('li',{},el('span',{textContent:a}),el('b',{textContent:b})))));};
+  box.append(pick,...F.map(([k,l])=>lab(l,inp[k])),out);box.oninput=calc_;calc_();
+}
+function notes(box){
+  const t=field('مثلاً: قالب سبد نشتی آب دارد'),list=el('ul');
+  const paint=()=>list.replaceChildren(...lastNotes(30).map(n=>{let sure=false;const d=btn('حذف',async()=>{if(!sure){sure=true;d.textContent='مطمئنی؟';return}if(await save('notes',n.id,null))paint()},'bad');return el('li',{},el('span',{textContent:n.text},el('small',{textContent:n.d+'، '+clock(n.t)})),d)}));
+  box.append(t,btn('ثبت یادداشت',async()=>{const v=t.value.trim();if(!v)return msg('متن یادداشت را بنویس.');if(await save('notes',null,{text:v,d:todayKey(),t:Date.now()})){t.value='';paint();toast('یادداشت ثبت شد.')}},'p'),list);paint();
+}
+function converter(box){
+  const kg=field('مثلاً 25','decimal'),g=field('مثلاً 120','decimal'),w=field('مثلاً 3','decimal'),pc=field('مثلاً 1000','decimal'),o1=el('div',{className:'ok',role:'status'}),o2=el('div',{className:'ok',role:'status'});
+  const run=()=>{const G=num(g.value),W=num(w.value||0),K=num(kg.value),P=num(pc.value);
+    o1.textContent=G>0&&W>=0&&K>0?fa(K)+' کیلو مواد ≈ '+fa(Math.floor(K*1000/(G*(1+W/100))))+' قطعه':'';
+    o2.textContent=G>0&&W>=0&&P>0?fa(P)+' قطعه ≈ '+fa(Math.round(P*G*(1+W/100)/10)/100)+' کیلو مواد (حدود '+fa(Math.ceil(P*G*(1+W/100)/25000))+' کیسه ۲۵ کیلویی)':''};
+  box.append(lab('وزن هر قطعه (گرم)',g),lab('درصد ضایعات',w),lab('چند کیلو مواد داری؟',kg),o1,lab('چند قطعه می‌خواهی؟',pc),o2);box.oninput=run;
+}
+function openHelp(){
+  closeHelp();const body=el('div',{style:'display:flex;flex-direction:column;gap:8px'}),T=[['🧮 سفارش',orderCalc],['📝 یادداشت',notes],['⚖️ تبدیل',converter]];
+  sheetEl=el('div',{className:'sheet',role:'dialog',ariaLabel:'کمک‌دست'},el('div',{className:'row'},el('b',{textContent:'کمک‌دست'}),btn('بستن',()=>{closeHelp();msg('')})),
+    el('div',{className:'row'},...T.map(([t],i)=>btn(t,()=>{helpTab=i;openHelp()},i===helpTab?'p':''))),body);
+  document.body.append(sheetEl);T[helpTab][1](body);
+}
+document.body.append(el('button',{type:'button',className:'fab',textContent:'🧰',ariaLabel:'کمک‌دست',onclick:openHelp}));
 function addForm(){
   $('#add').hidden=tab==='home';$('#q').hidden=tab==='home';
   if(tab==='home')return;
@@ -699,10 +768,10 @@ function show(t){tab=t;sel=null;open=null;msg('');$('#t1').ariaPressed=t==='item
 $('#t0').onclick=()=>show('home');$('#t3').onclick=()=>show('prod');$('#t4').onclick=()=>show('orders');$('#t5').onclick=()=>show('costs');$('#t6').onclick=()=>show('pay');$('#t1').onclick=()=>show('items');$('#t2').onclick=()=>show('molds');$('#q').oninput=render;
 addForm();
 setInterval(()=>{if(tab==='home')render()},30000);
-for(const c of ['items','molds','prod','cfg','orders','costs','live','photos','workers','att']){
+for(const c of ['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes']){
   const timer=setTimeout(()=>msg('هنوز به اطلاعات وصل نشده‌ام. اینترنت را بررسی کن.'),10000);
   db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);msg('')}data[c]=s.docs.map(d=>({id:d.id,...d.data()}));ready[c]=true;
-    if(c==='molds'&&tab==='prod')moldOptions();if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(tab==='pay'&&['workers','att','cfg'].includes(c))render();if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
+    if(c==='molds'&&tab==='prod')moldOptions();if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(c==='notes'&&tab==='home')render();if(tab==='pay'&&['workers','att','cfg'].includes(c))render();if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
 }
 })();
 </script>
