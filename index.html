@@ -40,8 +40,8 @@ ul{list-style:none;margin:0;padding:0;font-size:13px}li{align-items:center;displ
 .run .lamp-g{opacity:1;animation:blink 2s ease-in-out infinite}.done .lamp-y{opacity:1;animation:blink 1s steps(2) infinite}
 .run .idle-t{opacity:0}.run .p1{animation:ph1 var(--cyc) steps(1) var(--off) infinite}.run .p2{animation:ph2 var(--cyc) steps(1) var(--off) infinite}.run .p3{animation:ph3 var(--cyc) steps(1) var(--off) infinite}.run .p4{animation:ph4 var(--cyc) steps(1) var(--off) infinite}
 @keyframes mv{0%{transform:translateX(0)}12%,62%{transform:translateX(34px)}72%,100%{transform:translateX(0)}}
-@keyframes ram{0%{transform:scaleX(1)}12%,62%{transform:scaleX(1.81)}72%,100%{transform:scaleX(1)}}
-@keyframes inj{0%,14%{transform:translateX(0)}28%,36%{transform:translateX(-20px)}58%,100%{transform:translateX(0)}}
+@keyframes ram{0%{transform:scaleX(1)}12%,62%{transform:scaleX(2.21)}72%,100%{transform:scaleX(1)}}
+@keyframes inj{0%,14%{transform:translateX(0)}28%,36%{transform:translateX(-18px)}58%,100%{transform:translateX(0)}}
 @keyframes melt{0%,15%{opacity:0}30%,58%{opacity:1}64%,100%{opacity:0}}
 @keyframes part{0%,72%{opacity:0;transform:translate(0,0)}74%{opacity:1;transform:translate(0,0)}92%{opacity:1;transform:translate(0,62px) rotate(25deg)}96%,100%{opacity:0;transform:translate(0,66px)}}
 @keyframes spin{to{stroke-dashoffset:-18}}@keyframes belt{to{stroke-dashoffset:-14}}
@@ -99,6 +99,9 @@ th.ok,td.ok{color:#4fd98b}th.bad,td.bad{color:#ff7a70}
 .confetti{position:absolute;inset:0;pointer-events:none}.confetti s{position:absolute;top:-12px;width:7px;height:11px;opacity:0;animation:fall 3s linear 2}
 @keyframes pop{from{opacity:0;transform:scale(0) rotate(-40deg)}}@keyframes bob{50%{transform:translateY(-7px) rotate(6deg)}}@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(340px) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.clip{width:100%;max-width:300px;align-self:center;border-radius:14px;margin:8px auto;display:block}.clipbox{display:flex;flex-direction:column;gap:8px}
+@media (min-width:900px){body{font-size:16px}main{max-width:1100px}.nav{inset-inline:max(0px,calc(50% - 450px));border-radius:16px 16px 0 0}}
+.im .flash{opacity:0;transform-origin:156px 96px}.run .flash{animation:flash var(--cyc) ease-out var(--off) infinite}@keyframes flash{0%,11%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(.5)}20%,100%{opacity:0;transform:scale(1.5)}}
 </style>
 </head>
 <body>
@@ -112,13 +115,14 @@ const db={collection:c=>({onSnapshot:(f,err)=>{L[c]=f;setTimeout(()=>{try{emit(c
 window.claude={use:async()=>db};
 window.addEventListener('storage',()=>COLS.forEach(emit));
 navigator.storage?.persist?.();
-window.backup=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||'{}'],{type:'application/json'}));a.download='kargah-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+window.backup=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||'{}'],{type:'application/json'}));a.download='kargah-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();try{localStorage.setItem('kargah-bk',Date.now())}catch(e){}document.getElementById('bkwarn')?.remove()};
+setTimeout(()=>{try{const s=read(),last=+localStorage.getItem('kargah-bk')||0;if(!Object.keys(s.workers||{}).length||Date.now()-last<7*864e5)return;const w=document.createElement('button');w.type='button';w.id='bkwarn';w.textContent='⚠️ '+(last?'یک هفته است':'هنوز')+' پشتیبان نگرفته‌ای. اینجا بزن تا بگیری.';w.style.cssText='display:block;width:calc(100% - 24px);margin:8px 12px;padding:12px;border-radius:12px;border:1px solid #e39a2d;background:#3a2a0c;color:#ffd36a;font:inherit';w.onclick=window.backup;document.querySelector('header').after(w)}catch(e){}},800);
 window.restore=async input=>{const m=document.getElementById('bmsg');try{const s=JSON.parse(await input.files[0].text());if(!s||!COLS.some(c=>s[c]))throw 0;localStorage.setItem(KEY,JSON.stringify(s));COLS.forEach(emit);m.textContent='اطلاعات برگشت.'}catch(e){m.textContent='این فایل پشتیبان برنامه نیست.'}input.value=''};
 })();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 <main>
-<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۹</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
+<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۱۳</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
 <nav class="nav"><button id="t0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>خانه</span></button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h4v16zM7 17h2M13 17h2"/></svg><span>تولید</span></button><button id="t1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>انبار</span></button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-5 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>قالب</span></button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h6"/></svg><span>سفارش</span></button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>قیمت</span></button><button id="t6" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01"/></svg><span>حقوق</span></button></nav>
 <div id="msg" role="status"></div>
 <div id="sum"></div>
@@ -264,12 +268,73 @@ function prodPdf(docs,month){
   const rows=docs.flatMap(d=>d.rows.map(r=>({...r,machine:d.machine}))).sort((a,b)=>a.d.localeCompare(b.d)||a.machine-b.machine).map(r=>[r.d.slice(5),mname(r.machine),r.s,r.op,r.part,r.c1==null?'—':n(r.c1),r.c2==null?'—':n(r.c2),n(r.act),n(expected(r)),n(r.act-expected(r))]);
   download([toPage(p),...tablePages(title,cols,rows,1)],'tolid-'+month.replace('/','-'));
 }
-function payPdf(all){
-  const cols=[['ردیف',55],['نام',220],['روز',60],['اضافه‌کاری',90],['غیبت',60],['جمع',155],['وام و مساعده',130],['واریز',135],['مانده نقدی',155],['امضا',120]];
-  const rows=all.map(({w,t},i)=>{const a=attOf(w.id)||{};return [fa(i+1),w.name,fa(t.days),fa(t.ot),fa(t.abs),money(t.total),money((a.loan||0)+(a.advance||0)),money(a.bank||0),money(t.rest),'']});
-  const sum=f=>money(all.reduce((s,x)=>s+f(x),0));
-  rows.push(['','جمع کل','','','',sum(x=>x.t.total),sum(x=>{const a=attOf(x.w.id)||{};return (a.loan||0)+(a.advance||0)}),sum(x=>attOf(x.w.id)?.bank||0),sum(x=>x.t.rest),'']);
-  download(tablePages('آلا پلاستیک - لیست حقوق '+payMonth+' (تومان)',cols,rows),'hoghoogh-'+payMonth.replace('/','-'));
+const ranked=all=>all.filter(x=>x.t.total>0).sort((a,b)=>b.t.total-a.t.total);
+/* k از 0 تا 1: پیشرفت انیمیشن؛ برای PDF برابر 1 */
+function drawPodium(g,rank,cx,base,sc,time){
+  const step=(from,dur)=>Math.max(0,Math.min(1,(time-from)/dur)),ease=k=>1-(1-k)**3,back=k=>1+2.7*(k-1)**3+1.7*(k-1)**2;
+  g.textAlign='center';g.textBaseline='middle';
+  [[1,210,250,.9],[0,0,330,1.7],[2,-210,170,.2]].forEach(([i,dx,h,at])=>{const x=rank[i];if(!x)return;
+    const up=ease(step(at,1)),pop=step(at+.8,.6),H=h*sc*up,px=cx+dx*sc,top=base-H,gr=g.createLinearGradient(0,top,0,base),col=[['#ffe08a','#c98a12'],['#eef3f8','#8d9cab'],['#f3b584','#a65a26']][i];
+    gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);g.fillStyle=gr;g.fillRect(px-96*sc,top,192*sc,H);
+    g.fillStyle='#1a1204';g.font='bold '+FONT(Math.round(64*sc));if(up>.5)g.fillText(fa(i+1),px,top+H/2);
+    if(!pop)return;const z=Math.max(.01,back(pop)),bob=i?0:Math.sin(time*4)*8*sc;
+    g.font=Math.round((i?70:120)*sc*z)+'px sans-serif';g.fillText(['🏆','🥈','🥉'][i],px,top-(i?135:170)*sc+bob);
+    g.fillStyle=g.dark?'#fff':'#000';g.font='bold '+FONT(Math.round(34*sc));g.fillText(x.w.name,px,top-70*sc,195*sc);
+    g.fillStyle=g.dark?'#5ee08a':'#137a3d';g.font='bold '+FONT(Math.round(28*sc));g.fillText(money(x.t.total*ease(step(at+.8,1.4))),px,top-28*sc,200*sc)});
+}
+function payPages(all){
+  const title='آلا پلاستیک - گزارش حقوق '+payMonth,sum=f=>all.reduce((s,x)=>s+f(x),0),rank=ranked(all),p=sheet(title,'تاریخ چاپ '+today()+'  -  مبلغ‌ها به تومان');
+  const boxes=[['تعداد کارگر',fa(all.length)],['ساعت کار',fa(sum(x=>x.t.hours))],['ساعت اضافه‌کاری',fa(sum(x=>x.t.ot))],['پاداش و مزایا',money(sum(x=>x.t.bonus))],['جمع حقوق',money(sum(x=>x.t.total))],['وام و مساعده',money(sum(x=>x.t.loan+x.t.advance))],['واریز به حساب',money(sum(x=>x.t.bank))],['مانده نقدی',money(sum(x=>x.t.rest))]];
+  boxes.forEach(([l,v],i)=>{const x=1210-(i%4+1)*295,y=p.y+Math.floor(i/4)*130;p.g.fillStyle='#f1f5f8';p.g.fillRect(x+6,y,283,118);p.g.strokeRect(x+6,y,283,118);p.g.fillStyle='#000';p.g.font=FONT(22);p.g.fillText(l,x+147,y+30);p.g.font='bold '+FONT(36);p.g.fillText(v,x+147,y+80,270)});
+  if(rank.length){p.g.fillStyle='#000';p.g.font='bold '+FONT(40);p.g.fillText('🏆 قهرمانان حقوق این ماه',620,p.y+370);drawPodium(p.g,rank,620,p.y+1300,1.45,99)}
+  const pages=[toPage(p)];
+  const cols=[['نام',190],['روز',50],['ساعت',80],['اضافه‌کاری',75],['پاداش',105],['جمع',130],['وام',105],['مساعده',105],['واریز',105],['مانده نقدی',130],['امضا',100]],tint={4:'#137a3d',6:'#c0271d',7:'#c0271d',8:'#c0271d'};
+  const signed=(v,sg)=>(v?sg:'')+money(v);
+  const rows=[...all].sort((a,b)=>b.t.total-a.t.total).map(({w,t},i)=>[fa(i+1)+'. '+w.name,fa(t.days),fa(t.hours),fa(t.ot),signed(t.bonus,'+'),money(t.total),signed(t.loan,'−'),signed(t.advance,'−'),signed(t.bank,'−'),money(t.rest),'']);
+  rows.push(['جمع کل','',fa(sum(x=>x.t.hours)),fa(sum(x=>x.t.ot)),signed(sum(x=>x.t.bonus),'+'),money(sum(x=>x.t.total)),signed(sum(x=>x.t.loan),'−'),signed(sum(x=>x.t.advance),'−'),signed(sum(x=>x.t.bank),'−'),money(sum(x=>x.t.rest)),'']);
+  let q;const fresh=()=>{q=sheet(title,'تاریخ چاپ '+today()+'   صفحه '+fa(pages.length+1));tableRow(q,cols,cols.map(c=>c[0]),true)};fresh();
+  for(const r of rows){if(q.y>1650){pages.push(toPage(q));fresh()}let x=1210;q.g.font=FONT(21);
+    r.forEach((t,i)=>{const w=cols[i][1];x-=w;q.g.fillStyle='#000';q.g.strokeRect(x,q.y,w,48);q.g.fillStyle=tint[i]||'#000';q.g.fillText(t,x+w/2,q.y+25,w-10)});q.y+=48}
+  pages.push(toPage(q));return pages;
+}
+async function sendFile(file){
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=el('a',{href:URL.createObjectURL(file),download:file.name});document.body.append(a);a.click();a.remove();toast('ارسال مستقیم نشد. فایل در دانلودها ذخیره شد، از آنجا بفرست.');
+}
+function payPdf(all,share){
+  const name='hoghoogh-'+payMonth.replace('/','-'),pages=payPages(all);
+  if(share)return sendFile(new File([makePdf(pages)],name+'.pdf',{type:'application/pdf'}));
+  download(pages,name);
+}
+/* ویدیوی قهرمانان: انیمیشن روی canvas ضبط می‌شود */
+const clip={box:null,busy:false};
+function makeClip(all){
+  if(clip.busy)return;const rank=ranked(all),box=clip.box;
+  if(!rank.length)return msg('اول کارکرد کارگرها را بنویس.');
+  const c=el('canvas',{width:720,height:1280,className:'clip'}),g=c.getContext('2d');g.direction='rtl';g.dark=true;
+  if(!window.MediaRecorder||!c.captureStream)return msg('این گوشی ساخت ویدیو را ندارد. گزارش PDF را بفرست.');
+  const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const month=payMonth,total=all.reduce((s,x)=>s+x.t.total,0),LEN=8;
+  const frame=time=>{const bg=g.createRadialGradient(360,200,50,360,500,1000);bg.addColorStop(0,'#4a3710');bg.addColorStop(1,'#10161d');g.fillStyle=bg;g.fillRect(0,0,720,1280);
+    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffd36a';g.font='bold '+FONT(58);g.fillText('آلا پلاستیک',360,100);g.fillStyle='#fff';g.font=FONT(34);g.fillText('قهرمانان حقوق '+month,360,175);
+    drawPodium(g,rank,360,860,1,time);
+    rank.slice(3,8).forEach((x,i)=>{if(time<3+i*.3)return;const y=925+i*52;g.font=FONT(28);g.fillStyle='#fff';g.textAlign='right';g.fillText(fa(i+4)+'. '+x.w.name,660,y,320);g.textAlign='left';g.fillText(money(x.t.total),60,y);g.textAlign='center'});
+    g.fillStyle='#9fb0c0';g.font=FONT(28);g.fillText('تعداد کارگر '+fa(all.length)+'   -   جمع حقوق '+money(total)+' تومان',360,1225,680);
+    if(time>2.4)for(let k=0;k<70;k++){g.fillStyle=['#ffd36a','#35d0ba','#f2762e','#ff6b9a','#7aa7ff'][k%5];g.save();g.translate(k*97%720,((time-2.4)*(150+k%7*35)+k*53)%1340-30);g.rotate(time*3+k);g.fillRect(-7,-11,14,22);g.restore()}};
+  let rec,parts=[];frame(0);
+  try{rec=new MediaRecorder(c.captureStream(30),type?{mimeType:type,videoBitsPerSecond:3e6}:undefined)}catch(e){return msg('ساخت ویدیو نشد. گزارش PDF را بفرست.')}
+  const note=el('small',{textContent:'دارم ویدیو را می‌سازم… ۸ ثانیه صبر کن و از برنامه بیرون نرو.'});
+  clip.busy=true;box.replaceChildren(note,c);c.scrollIntoView({block:'center'});
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  rec.onstop=()=>{clip.busy=false;const mime=(rec.mimeType||type||'video/webm').split(';')[0],file=new File([new Blob(parts,{type:mime})],'ghahreman-'+month.replace('/','-')+(mime.includes('mp4')?'.mp4':'.webm'),{type:mime});
+    note.textContent='ویدیو آماده شد.';box.append(btn('ارسال ویدیو',()=>sendFile(file),'p'))};
+  rec.start();const t0=performance.now();
+  const tick=now=>{const time=Math.max(0,(now-t0)/1000);frame(Math.min(time,LEN));if(time<LEN)requestAnimationFrame(tick);else rec.stop()};requestAnimationFrame(tick);
+}
+function bossCard(all){
+  if(!clip.box||!clip.busy)clip.box=clip.box&&clip.month===payMonth?clip.box:el('div',{className:'clipbox'});clip.month=payMonth;
+  return el('div',{className:'card'},el('b',{textContent:'📤 گزارش حقوق به صاحب کار'}),el('small',{textContent:'PDF: جمع‌بندی، سکوی قهرمانان و لیست کامل. ویدیو: انیمیشن قهرمانان.'}),
+    btn('ارسال PDF به صاحب کار',()=>payPdf(all,true),'p'),btn('ساخت ویدیوی قهرمانان 🏆',()=>makeClip(all),'p'),btn('گزارش PDF حقوق این ماه',()=>payPdf(all)),btn('🧾 فیش همه کارگرها (یک فایل)',()=>allSlips(all)),clip.box);
 }
 /* گزارش کامل روزانه */
 let repDay=null;
@@ -427,51 +492,68 @@ function finish(i){
 }
 const DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8fb"/><stop offset=".45" stop-color="#aebccb"/><stop offset="1" stop-color="#5d6d7e"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5d72"/><stop offset="1" stop-color="#1f2a36"/></linearGradient><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3f7"/><stop offset="1" stop-color="#b7c4d1"/></linearGradient><linearGradient id="gO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa45c"/><stop offset="1" stop-color="#c2531a"/></linearGradient></defs></svg>';
 document.body.insertAdjacentHTML('beforeend',DEFS);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function machine(l,state,big){
   const n=document.createElement('div');n.className=state;
-  const bolt=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#5d6d7e"/>';
+  const sec=l?l.sec:20,off=l?-(((Date.now()-l.start)/1000)%sec):0;
+  const R=(x,y,w,h,f,r,extra)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||0)+'" fill="'+f+'"'+(extra||'')+'/>';
+  /* بازوی زانویی: با صفحه متحرک باز و صاف می‌شود */
+  const arm=(open,closed,cls)=>'<path class="'+cls+'" d="'+open+'" fill="none" stroke="#2f9fc4" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">'+(state==='run'&&!calm?'<animate attributeName="d" dur="'+sec+'s" begin="'+off+'s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.12;0.62;0.72;1" keySplines=".6 0 .35 1;0 0 1 1;.6 0 .35 1;0 0 1 1" values="'+[open,closed,closed,open,open].join(';')+'"/>':'')+'</path>';
+  const top=['M62 88L77 60L92 88','M62 88L94 88L126 88'],bot=['M62 104L77 132L92 104','M62 104L94 104L126 104'];
+  const pin=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="3.6" fill="#e8f4f8" stroke="#1c6f8c" stroke-width="1.5"/>';
+  const nut=y=>R(34,y,14,17,'#8ddc7a',3)+R(47,y+2,7,13,'#2f9fc4',2);
   n.innerHTML='<svg class="im" viewBox="0 0 360 '+(big?210:180)+'" role="img" aria-label="دستگاه تزریق">'
-  +'<ellipse cx="180" cy="171" rx="172" ry="6" fill="#000" opacity=".45"/>'
+  +'<ellipse cx="190" cy="171" rx="166" ry="6" fill="#000" opacity=".45"/>'
   // شاسی
-  +'<rect x="10" y="126" width="340" height="36" rx="5" fill="url(#gP)"/><rect x="10" y="150" width="340" height="12" fill="url(#gB)"/><rect x="10" y="126" width="340" height="4" fill="var(--orange)"/>'
-  +'<path d="M24 162h18v8H24zM318 162h18v8h-18zM170 162h18v8h-18z" fill="#2b3643"/>'
-  +'<path d="M222 138h46M222 143h46M222 148h46" stroke="#8fa0b0" stroke-width="2"/>'+bolt(18,136)+bolt(342,136)+bolt(18,156)+bolt(342,156)
-  // گیره: میله‌ها، صفحه‌ها، بازوها
-  +'<g fill="url(#gS)"><rect x="24" y="62" width="156" height="6" rx="3"/><rect x="24" y="112" width="156" height="6" rx="3"/></g>'
-  +'<rect x="18" y="54" width="14" height="72" rx="3" fill="url(#gB)"/>'
-  +'<g class="mv"><rect x="72" y="56" width="16" height="70" rx="3" fill="url(#gB)"/><rect x="88" y="68" width="22" height="44" rx="2" fill="url(#gS)"/><path d="M106 74v32" stroke="#35475a" stroke-width="4"/></g>'
-  +'<rect class="ram" style="transform-origin:32px 90px" x="32" y="85" width="42" height="10" rx="3" fill="url(#gS)"/><circle cx="32" cy="90" r="7" fill="var(--orange)"/>'
-  +'<rect x="166" y="56" width="16" height="70" rx="3" fill="url(#gB)"/><rect x="144" y="68" width="22" height="44" rx="2" fill="url(#gS)"/>'
-  +'<path class="melt" d="M182 90h-24M158 76v28" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round" fill="none"/>'
-  // قطعه
-  +(big?'':'<g class="part"><rect x="128" y="84" width="14" height="16" rx="3" fill="var(--acc)"/></g>')
-  // محفظه تزریق
-  +'<path d="M182 86l10-3v14l-10-3z" fill="#8fa0b0"/><rect x="192" y="79" width="96" height="22" rx="4" fill="url(#gS)"/>'
-  +[198,218,238,258].map(x=>'<rect x="'+x+'" y="76" width="14" height="28" rx="3" fill="#35475a"/><rect class="glow" x="'+(x+2)+'" y="78" width="10" height="24" rx="2" fill="#ff6a2b" style="animation-delay:'+(x%7)/10+'s"/>').join('')
-  +'<g class="inj"><path class="spin" d="M200 90h88" stroke="#ffd2ac" stroke-width="5" stroke-dasharray="9 9"/><rect x="288" y="72" width="46" height="36" rx="6" fill="url(#gO)"/><circle cx="311" cy="90" r="9" fill="#2b3643"/><path class="spin" d="M302 90h18" stroke="#eaf0f5" stroke-width="3" stroke-dasharray="4 5"/><rect x="298" y="108" width="26" height="18" fill="url(#gB)"/></g>'
-  // قیف مواد
-  +'<path d="M238 24h58l-14 34h-30z" fill="url(#gP)"/><rect x="234" y="18" width="66" height="8" rx="3" fill="url(#gB)"/><rect x="260" y="56" width="14" height="22" fill="#8fa0b0"/><path d="M248 34h38l-5 12h-28z" fill="var(--orange)" opacity=".85"/>'
-  +'<g class="pel" fill="#fff"><circle cx="265" cy="60" r="2"/><circle cx="270" cy="66" r="2"/></g>'
+  +R(30,137,318,29,'#3f8f9c',3)+R(30,137,318,4,'#d7dee3')+'<path d="M92 141v25M142 141v25M208 141v25M262 141v25M306 141v25" stroke="#245c66" stroke-width="1.5"/>'
+  +R(146,146,56,16,'#0b1216',2)+R(146,158,56,4,'#b9d9cc')+R(270,146,30,14,'#10252b',2)+'<text x="281" y="157" text-anchor="middle" font-size="10" font-weight="800" fill="#ffd34d">28</text><path d="M294 148v8" stroke="#6fb8ff" stroke-width="3" stroke-linecap="round"/><circle cx="294" cy="157" r="2.6" fill="#6fb8ff"/>'
+  +'<path d="M44 166h20v5H44zM314 166h20v5h-20z" fill="#2b3643"/>'
+  // میله‌های راهنما و مهره‌های سبز
+  +'<g fill="url(#gS)">'+R(22,73,164,5,'url(#gS)',2.5)+R(22,115,164,5,'url(#gS)',2.5)+'</g>'+nut(67)+nut(109)
+  // جک پران
+  +R(10,93,44,6,'#f07a2a',2)+R(6,91,6,10,'#c2531a',1)
+  // کفی پشت
+  +R(52,64,13,72,'#2f9fc4',3)+R(65,80,6,32,'#1c6f8c',2)
+  +arm(top[0],top[1],'tg')+arm(bot[0],bot[1],'tg')
+  // صفحه متحرک صورتی، قالب و بازوی وسط
+  +'<g class="mv">'+R(92,64,16,72,'#f4b8dc',3)+R(95,70,3,60,'#c97fb0')+R(108,76,14,40,'url(#gS)',1)+'<path d="M122 82h-6v28h6M111 86v20" stroke="#b5601f" stroke-width="3" fill="none"/>'+pin(96,88)+pin(96,104)+'</g>'
+  +'<g class="ram" style="transform-origin:65px 96px">'+R(65,93,28,6,'#8fe0d8',2)+'</g>'+pin(62,88)+pin(62,104)
+  // صفحه ثابت آبی و نیمه ثابت قالب
+  +R(170,64,15,72,'#2f9fc4',3)+R(174,72,4,56,'#1c6f8c')+R(156,76,14,40,'url(#gS)',1)+'<path d="M170 96h-10" stroke="#b5601f" stroke-width="2"/>'
+  +'<path class="melt" d="M185 96h-28M156 82v28" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round" fill="none"/>'
+  +'<circle class="flash" cx="156" cy="96" r="24" fill="none" stroke="#ffe27a" stroke-width="3"/>'
+  +(big?'':R(132,88,12,15,'var(--acc)',3,' class="part"'))
+  // نازل و سیلندر با المنت‌ها و مارپیچ
+  +'<path d="M184 93l12-4v14l-12-4z" fill="#aebccb"/>'+R(196,86,70,20,'#2f7f86',3)
+  +[199,215,231,247].map((x,k)=>R(x,83,12,26,'#2aa79b',2)+R(x+2,85,8,22,'#ff6a2b',2,' class="glow" style="animation-delay:'+k*.3+'s"')).join('')
+  +'<path class="spin" d="M200 96h62" stroke="#ffd9b8" stroke-width="7" stroke-dasharray="3 6" opacity=".85"/>'
+  // عقب واحد تزریق و موتور
+  +'<g class="inj">'+R(300,86,34,4,'#d7dee3')+R(300,102,34,4,'#d7dee3')+R(326,80,9,32,'#35c4a8',2)+R(335,84,14,24,'#f59ac0',4)+'<circle cx="343" cy="96" r="6" fill="#c45f8b"/><g class="gear" style="transform-origin:343px 96px"><path d="M343 90v12M337 96h12" stroke="#fff" stroke-width="1.6"/></g></g>'
+  +R(262,76,44,48,'#35c4a8',3)+R(270,84,28,18,'#1d7f70',2)+R(274,88,20,10,'#35c4a8',1)+R(252,124,82,8,'#cfd8de',1)+R(254,132,78,5,'#8fa0b0')
+  // جک جلو بردن واحد
+  +R(232,115,38,7,'#f07a2a',2)+R(185,117,48,3,'#d7dee3')
+  // قیف
+  +'<path d="M254 40h44v18l-14 14h-16l-14-14z" fill="url(#gP)"/>'+R(268,72,16,8,'#8fa0b0')+'<path d="M258 50h36v7l-12 11h-12l-12-11z" fill="#fff" opacity=".55"/>'
+  +'<g class="pel" fill="#fff"><circle cx="273" cy="70" r="2"/><circle cx="279" cy="76" r="2"/></g>'
   // چراغ
-  +'<rect x="343" y="70" width="4" height="56" fill="#8fa0b0"/><rect class="lamp-g" x="338" y="54" width="14" height="10" rx="3" fill="#4fd98b"/><rect class="lamp-y" x="338" y="66" width="14" height="10" rx="3" fill="#ffb454"/>'
-  // تابلو
-  +'<rect x="118" y="6" width="88" height="42" rx="5" fill="url(#gP)"/><rect x="123" y="11" width="78" height="32" rx="3" fill="#06130f"/><path d="M162 48v8" stroke="#8fa0b0" stroke-width="5"/>'
-  +'<g text-anchor="middle" font-family="Vazirmatn,Tahoma" font-size="13" font-weight="800" fill="#4fd98b" direction="rtl"><text class="idle-t" x="162" y="32" fill="'+(state==='done'?'#ffb454':'#5d6d7e')+'">'+(state==='done'?'تمام شد':'خاموش')+'</text><text class="phase p1" x="162" y="32">بستن قالب</text><text class="phase p2" x="162" y="32">تزریق</text><text class="phase p3" x="162" y="32">خنک شدن</text><text class="phase p4" x="162" y="32">پران</text></g>'
-  // جعبه و نوار زیر قالب
-  +(big?'<path class="belt" d="M70 190h200" stroke="#5d6d7e" stroke-width="6" stroke-dasharray="8 6"/><path d="M108 164h56l-6 36h-44z" fill="#b98449"/><path d="M108 164h56v6h-56z" fill="#d8a66a"/>':'')
-  +(big?'<g class="mold-part"><rect x="134" y="82" width="10" height="18" rx="3" fill="var(--acc)"/></g>'
-    +'<g class="steam" fill="#cfe3f0"><circle cx="124" cy="72" r="5"/><circle cx="134" cy="66" r="7"/><circle cx="142" cy="74" r="4"/></g>'
-    +'<g class="belt-part"><rect x="56" y="176" width="14" height="12" rx="3" fill="var(--acc)"/></g>'
-    +'<rect x="6" y="50" width="4" height="0" /><rect x="40" y="52" width="112" height="6" rx="3" fill="url(#gS)"/>'
-    +'<g class="rb-x"><rect x="116" y="49" width="20" height="12" rx="3" fill="url(#gO)"/><rect class="rb-arm" style="transform-origin:126px 58px" x="123" y="58" width="6" height="10" fill="url(#gS)"/>'
-    +'<g class="rb-grip"><rect x="117" y="56" width="18" height="6" rx="2" fill="url(#gO)"/><path d="M119 61v7M133 61v7" stroke="#cfd9e2" stroke-width="3"/><rect class="rb-part" x="121" y="62" width="10" height="14" rx="3" fill="var(--acc)"/></g></g>'
-    +'<g class="gear" style="transform-origin:330px 144px"><circle cx="330" cy="144" r="8" fill="none" stroke="#5d6d7e" stroke-width="4" stroke-dasharray="4 3"/></g>':'')
+  +R(353,70,3,66,'#8fa0b0')+R(349,50,11,10,'#4fd98b',3,' class="lamp-g"')+R(349,61,11,10,'#ffb454',3,' class="lamp-y"')
+  // نمایشگر مرحله
+  +R(6,6,96,32,'url(#gP)',5)+R(10,10,88,24,'#06130f',3)
+  +'<g text-anchor="middle" font-family="Vazirmatn,Tahoma" font-size="13" font-weight="800" fill="#4fd98b" direction="rtl"><text class="idle-t" x="54" y="27" fill="'+(state==='done'?'#ffb454':'#5d6d7e')+'">'+(state==='done'?'تمام شد':'خاموش')+'</text><text class="phase p1" x="54" y="27">بستن قالب</text><text class="phase p2" x="54" y="27">تزریق</text><text class="phase p3" x="54" y="27">خنک شدن</text><text class="phase p4" x="54" y="27">پران</text></g>'
+  // شمارنده ضرب و ثانیه (از اطلاعات برنامه)
+  +(big&&l?R(196,8,74,28,'#16354a',4)+R(276,8,74,28,'#16354a',4)+'<g text-anchor="middle" font-family="Vazirmatn,Tahoma" direction="rtl"><text x="233" y="17" font-size="8" fill="#9fd6ea">ضرب</text><text x="313" y="17" font-size="8" fill="#9fd6ea">ثانیه سیکل</text><text class="scnt" x="233" y="31" font-size="13" font-weight="800" fill="#ffd34d">'+fa(shots(l))+'</text><text x="313" y="31" font-size="13" font-weight="800" fill="#ffd34d">'+fa(l.sec)+'</text></g>':'')
+  // ربات و نوار
+  +(big?'<path class="belt" d="M70 192h210" stroke="#5d6d7e" stroke-width="6" stroke-dasharray="8 6"/><path d="M108 168h56l-6 34h-44z" fill="#b98449"/>'+R(108,168,56,6,'#d8a66a')
+    +'<g class="mold-part">'+R(147,87,9,18,'var(--acc)',3)+'</g><g class="steam" fill="#cfe3f0"><circle cx="134" cy="72" r="5"/><circle cx="145" cy="66" r="7"/><circle cx="153" cy="74" r="4"/></g>'
+    +'<g class="belt-part">'+R(69,178,14,12,'var(--acc)',3)+'</g>'+R(48,50,120,5,'url(#gS)',2)
+    +'<g transform="translate(13 0)"><g class="rb-x">'+R(116,47,20,12,'url(#gO)',3)+R(123,58,6,10,'url(#gS)',0,' class="rb-arm" style="transform-origin:126px 58px"')
+    +'<g class="rb-grip">'+R(117,56,18,6,'url(#gO)',2)+'<path d="M119 61v7M133 61v7" stroke="#cfd9e2" stroke-width="3"/>'+R(121,62,10,14,'var(--acc)',3,' class="rb-part"')+'</g></g></g>':'')
   +'</svg>';
-  const sec=l?l.sec:20;n.style.setProperty('--cyc',sec+'s');n.style.setProperty('--off',(l?-(((Date.now()-l.start)/1000)%sec):0)+'s');
+  n.style.setProperty('--cyc',sec+'s');n.style.setProperty('--off',off+'s');
   return n;
 }
 const shots=l=>Math.floor(Math.max(0,Math.min(Date.now()-l.start,l.h*3600000))/1000/l.sec);
-setInterval(()=>{const c=$('#cnt');if(c&&tab==='home'&&sel){const l=liveOf(sel);if(l)c.textContent=fa(shots(l))}},1000);
+setInterval(()=>{const c=$('#cnt');if(c&&tab==='home'&&sel){const l=liveOf(sel);if(l){c.textContent=fa(shots(l));const t=$('.stage .scnt');if(t)t.textContent=fa(shots(l))}}},1000);
 const photoId=t=>'p'+[...t].map(c=>c.codePointAt(0).toString(36)).join('').slice(0,150);
 async function addPhoto(part,file){
   try{const img=await createImageBitmap(file),k=Math.min(1,320/Math.max(img.width,img.height)),c=el('canvas',{width:Math.round(img.width*k),height:Math.round(img.height*k)});c.getContext('2d').drawImage(img,0,0,c.width,c.height);
@@ -609,6 +691,67 @@ function payRules(){
       if(!(b.lunch>=0&&b.week>0&&b.thu>0)||days.some(d=>d<1||d>31))return msg('عددها را درست بنویس.');
       if(!ready.cfg)return;document.activeElement?.blur();payBuilt=null;if(await save('cfg',holId(),{days})&&await save('cfg','pay',b)){payBuilt=null;render();msg('ذخیره شد.')}},'p'));
 }
+/* فیش حقوقی */
+function words(n){
+  n=Math.round(Math.abs(n));if(!n)return 'صفر';
+  const y=['','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه','ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'],d=['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'],h=['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+  const three=v=>{const a=[];if(v>99)a.push(h[Math.floor(v/100)]);v%=100;if(v>19){a.push(d[Math.floor(v/10)]);v%=10}if(v)a.push(y[v]);return a.join(' و ')};
+  const out=[];['','هزار','میلیون','میلیارد','هزار میلیارد'].forEach(u=>{const v=n%1000;if(v)out.unshift(three(v)+(u?' '+u:''));n=Math.floor(n/1000)});return out.join(' و ');
+}
+function slipPage(w,t){
+  const a=attOf(w.id)||{},hr=w.type==='hour',p=sheet('آلا پلاستیک - فیش حقوقی و تسویه ماهانه','ماه '+payMonth+'   -   تاریخ صدور '+today()+'   -   مبلغ‌ها به تومان'),g=p.g;
+  const box=(x,y,wd,h,fill)=>{if(fill){g.fillStyle=fill;g.fillRect(x,y,wd,h)}g.strokeRect(x,y,wd,h);g.fillStyle='#000'};
+  const right=(txt,x,y,max,font,color)=>{g.font=font||FONT(24);g.fillStyle=color||'#000';g.textAlign='right';g.fillText(txt,x,y,max);g.textAlign='center';g.fillStyle='#000'};
+  g.lineWidth=4;g.strokeRect(14,14,1212,1726);g.lineWidth=2;
+  box(30,160,1180,100,'#f1f5f8');right('نام و نام خانوادگی کارگر: '+w.name,1190,190,700,'bold '+FONT(28));right('نوع کار: '+(hr?'ساعتی':'روزمزد'),440,190,400);
+  right(hr?'مزد هر ساعت: '+money(w.otw):'مزد روزانه: '+money(w.wage)+'        مزد هر ساعت اضافه‌کاری: '+money(w.otw),1190,232,1150);
+  const half=(x,head,color,rows)=>{box(x,278,580,44,'#e8eef3');g.font='bold '+FONT(24);g.fillStyle=color;g.fillText(head,x+290,301);g.fillStyle='#000';
+    rows.forEach(([k,v,bold],i)=>{const y=322+i*44;box(x,y,580,44);right(k,x+565,y+23,330,(bold?'bold ':'')+FONT(22));g.textAlign='left';g.font=(bold?'bold ':'')+FONT(23);g.fillStyle=bold?color:'#000';g.fillText(v,x+15,y+23,220);g.textAlign='center';g.fillStyle='#000'})};
+  half(630,'دریافتی‌ها (اضافه)','#137a3d',[['روز کارکرد',fa(t.days)],['ساعت کار',fa(t.hours)],['ساعت اضافه‌کاری',hr?'—':fa(t.ot)],[hr?'مزد ساعت‌ها':'مزد روزها',money(hr?t.extra:t.base)],['مزد اضافه‌کاری',hr?'—':money(t.extra)],['پاداش و مزایا',money(t.bonus)],['جمع دریافتی',money(t.total),true]]);
+  half(30,'کسرها (کم شده)','#c0271d',[['وام / قسط',money(t.loan)],['مساعده',money(t.advance)],['واریز به حساب',money(t.bank)],['روز غیبت',fa(t.abs)],['',''],['',''],['جمع کسرها',money(t.loan+t.advance+t.bank),true]]);
+  const debt=t.rest<0;box(30,646,1180,96,'#fff6d8');g.font='bold '+FONT(34);g.fillText((debt?'مانده بدهی کارگر: ':'مانده قابل پرداخت (نقدی): ')+money(Math.abs(t.rest))+' تومان',620,676,1150);g.font=FONT(23);g.fillText('به حروف: '+words(t.rest)+' تومان',620,718,1150);
+  const H=holidays(),days=monthDays(payMonth),widths=[45,110,90,80,80,80,95],head=['روز','هفته','وضعیت','ورود','خروج','ساعت','اضافه'];
+  [630,30].forEach((x0,side)=>{const row=(y,cells,fill,bold)=>{let x=x0+580;g.font=(bold?'bold ':'')+FONT(18);cells.forEach((c,i)=>{const wd=widths[i];x-=wd;box(x,y,wd,32,fill);g.fillText(c,x+wd/2,y+17,wd-8)})};
+    row(758,head,'#e8eef3',true);
+    days.slice(side*16,side*16+16).forEach((d,i)=>{const x=a.days?.[d.n],off=H.includes(d.n)||d.w==='جمعه',st=x?.s??(H.includes(d.n)?'تعطیل':''),c=dayCalc(w,x,d,off),on=c.present&&!c.bad;
+      row(790+i*32,[fa(d.n),d.w,st||'—',on?fa(latin(x.i)):'',on?fa(latin(x.o)):'',c.h?fa(c.h):'',c.ot&&!hr?fa(c.ot):''],off?'#f4f4f4':'')})});
+  right('اینجانب '+w.name+' کارکرد و مبلغ‌های این فیش را دیدم و تأیید می‌کنم.',1200,1335,1160);
+  right('مبلغ دریافت‌شده: ............................. تومان     تاریخ دریافت: ......................',1200,1373,1160);
+  const adv=advList(a).map(advText);
+  if(!adv.length)right('توضیحات: ........................................................................................................',1200,1435,1160);
+  else for(let k=0;k<adv.length&&k<12;k+=4)right((k?'':'تاریخ مساعده‌ها:  ')+adv.slice(k,k+4).join('   |   ')+(k===8&&adv.length>12?'   (ادامه در صفحه بعد)':''),1200,1410+k/4*22,1160,FONT(18));
+  [[630,'کارگر',w.name],[30,'صاحب کار (کارفرما)','']].forEach(([x,title,name])=>{box(x,1470,580,250);g.font='bold '+FONT(26);g.fillText(title,x+290,1500);
+    right('نام و نام خانوادگی: '+(name||'..............................'),x+560,1548,540,FONT(22));right('تاریخ: ......................',x+560,1592,540,FONT(22));right('امضا و اثر انگشت:',x+560,1636,540,FONT(22))});
+  const pages=[toPage(p)];
+  if(adv.length>12){const q=sheet('آلا پلاستیک - ادامه دفتر مساعده '+w.name,'ماه '+payMonth);const cols=[['ردیف',120],['تاریخ و مبلغ',560],['توضیح',500]];tableRow(q,cols,cols.map(c=>c[0]),true);advList(a).forEach((x,i)=>tableRow(q,cols,[fa(i+1),advText(x),x.note||'']));pages.push(toPage(q))}
+  return pages;
+}
+const slipName=w=>'fish-'+payMonth.replace('/','-')+'-kargar-'+(data.workers.map(x=>x.id).sort().indexOf(w.id)+1);
+function slip(w,t,share){
+  const pages=slipPage(w,t);
+  if(share)return sendFile(new File([makePdf(pages)],slipName(w)+'.pdf',{type:'application/pdf'}));
+  download(pages,slipName(w));
+}
+function allSlips(all){
+  const list=ranked(all);if(!list.length)return msg('اول کارکرد کارگرها را بنویس.');
+  msg('دارم فیش‌ها را می‌سازم…');
+  setTimeout(()=>download(list.sort((a,b)=>a.w.name.localeCompare(b.w.name,'fa')).flatMap(x=>slipPage(x.w,x.t)),'fish-hame-'+payMonth.replace('/','-')),50);
+}
+/* دفتر مساعده */
+const advList=a=>a?.advList||(a?.advance?[{day:0,v:a.advance,note:'ثبت قبلی'}]:[]);
+const advText=x=>(x.day?fa(x.day)+' '+['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'][Number(latin(payMonth).split('/')[1])-1]:x.note||'بدون تاریخ')+': '+money(x.v);
+function advCard(a,keep){
+  const list=el('ul'),day=field('روز ماه','decimal'),v=field('مبلغ مساعده (تومان)','decimal'),note=field('توضیح (دلخواه)'),total=el('b',{className:'bad'});
+  const now=latin(String(todayKey())).split('/');if(Number(now[1])===Number(latin(payMonth).split('/')[1])&&now[0]===latin(payMonth).split('/')[0])day.value=Number(now[2]);
+  let ask=-1;
+  const commit=items=>{a.advList=items;a.advance=items.reduce((t,x)=>t+x.v,0);ask=-1;paint();keep()};
+  const paint=()=>{const items=advList(a);total.textContent='جمع مساعده این ماه: '+money(items.reduce((t,x)=>t+x.v,0))+' تومان';
+    list.replaceChildren(...items.map((x,i)=>el('li',{},el('span',{textContent:advText(x)+(x.day&&x.note?' - '+x.note:'')}),btn(ask===i?'مطمئنی؟ پاک شود':'پاک کن',()=>{if(ask!==i){ask=i;return paint()}commit(items.filter((_,k)=>k!==i))}))))};
+  const add=btn('ثبت مساعده',()=>{const d=num(day.value),m=num(v.value);if(!(Number.isInteger(d)&&d>=1&&d<=monthDays(payMonth).length))return msg('روز ماه را درست بنویس.');if(!(m>0))return msg('مبلغ مساعده را بنویس.');msg('');
+    const items=[...advList(a),{day:d,v:m,note:note.value.trim()}].sort((x,y)=>x.day-y.day);v.value=note.value='';commit(items);toast('مساعده ثبت شد.')},'p');
+  paint();
+  return el('div',{className:'card'},el('b',{textContent:'📒 دفتر مساعده'}),el('small',{textContent:'هر بار پولی دادی همین‌جا ثبت کن. خودش جمع می‌زند و در فیش می‌آید.'}),el('div',{className:'row'},day,v),note,add,list,total);
+}
 function workerView(w){
   const old=attOf(w.id),a=old?copy(old):{worker:w.id};a.days=a.days||{};
   const sum=el('div',{className:'card'}),H=holidays(),hr=w.type==='hour';
@@ -624,12 +767,14 @@ function workerView(w){
     i.ariaLabel='ورود روز '+d.n;o.ariaLabel='خروج روز '+d.n;s.value=x?.s??(hol?'تعطیل':'');i.value=x?.i??(hr?'':'7');o.value=x?.o??(hr?'':'19');
     i.oninput=o.oninput=()=>paintDays();let wait;e.oninput=()=>{a.days[d.n]={s:s.value,i:i.value,o:o.value,e:e.value};paintDays();show_();clearTimeout(wait);wait=setTimeout(keep,600)};s.onchange=i.onchange=o.onchange=e.onchange=()=>{if(hr&&!s.value&&i.value&&o.value)s.value='حاضر';a.days[d.n]={s:s.value,i:i.value,o:o.value,e:e.value};keep()};
     return {d,hol,s,i,o,e,info,row:el('div',{className:'day'},el('span',{className:hol||d.w==='جمعه'?'warn':''},fa(d.n),el('small',{textContent:d.w})),s,i,o,e,info)}});
-  const extra=[['bonus','اضافات (پاداش و مزایا)'],['loan','کسر وام / قسط'],['advance','مساعده'],['bank','واریز به حساب']].map(([k,l])=>{const v=field(l,'decimal');v.value=a[k]||'';
+  const extra=[['bonus','اضافات (پاداش و مزایا)'],['loan','کسر وام / قسط'],['bank','واریز به حساب']].map(([k,l])=>{const v=field(l,'decimal');v.value=a[k]||'';
     v.onchange=()=>{const n=num(v.value||0);if(!(n>=0))return msg('عدد را درست بنویس.');msg('');a[k]=n;keep()};return el('label',{},el('small',{textContent:l}),v)});
   const fill=btn('همه روزهای کاری را «حاضر» کن',()=>{for(const r of rows)if(!r.hol&&r.d.w!=='جمعه'&&!r.s.value&&r.i.value&&r.o.value){r.s.value='حاضر';a.days[r.d.n]={s:'حاضر',i:r.i.value,o:r.o.value,e:r.e.value}}keep()},'p');
   const wage=field('مزد روزانه','decimal'),otw=field('مزد ساعت','decimal');wage.value=w.wage;otw.value=w.otw;
   show_();paintDays();
   return [el('div',{className:'card'},btn('بازگشت',()=>{payOpen=null;confirmDel=null;msg('');render();scrollTo(0,0)}),el('b',{textContent:w.name})),sum,
+    advCard(a,()=>keep()),
+    el('div',{className:'card'},el('b',{textContent:'🧾 فیش حقوقی '+w.name}),el('small',{textContent:'یک برگ A4 با ریز کارکرد و جای امضای کارگر و صاحب کار.'}),btn('دانلود فیش برای پرینت',()=>slip(w,payCalc(w,a),false),'p'),btn('ارسال فیش',()=>slip(w,payCalc(w,a),true))),
     el('div',{className:'card'},el('b',{textContent:'کارت کارکرد'}),el('small',{textContent:'ساعت ۱۵ و نیم را 15:30 یا 15.30 بنویس. شیفت شب: ورود 19 و خروج 7.'}),...(hr?[el('small',{textContent:'کارگر ساعتی: فقط ورود و خروج روزهایی که آمده را بنویس.'})]:[fill]),el('small',{textContent:'در خانه «اضافه من» هر چند ساعت بنویسی، به ساعت کار و اضافه‌کاری همان روز جمع می‌شود. اگر ساعت خروج، آن اضافه‌کاری را دارد، دوباره اینجا ننویس.'}),el('div',{className:'day dh'},...['روز','وضعیت','ورود','خروج','+ اضافه من'].map(t=>el('span',{textContent:t}))),...rows.map(r=>r.row)),
     el('div',{className:'card'},el('b',{textContent:'اضافات و کسرها (تومان)'}),...extra),
     el('div',{className:'card'},el('b',{textContent:'مزد این کارگر'}),...(hr?[]:[el('label',{},el('small',{textContent:'مزد روزانه'}),wage)]),el('label',{},el('small',{textContent:hr?'مزد هر ساعت':'مزد هر ساعت اضافه‌کاری'}),otw),
@@ -661,7 +806,7 @@ function renderPay(){
     el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...PAYCOLS.map(c=>el('th',{className:c[2]||'',textContent:c[0]})))),
       el('tbody',{},...list.map(({w,t})=>el('tr',{},el('th',{},btn(w.name,()=>{payOpen=w.id;msg('');render();scrollTo(0,0)})),...PAYCOLS.slice(1).map(c=>payCell(c,c[1](t,w))))),
         el('tr',{},el('th',{textContent:'جمع کل'}),...PAYCOLS.slice(1).map(c=>payCell(c,all.reduce((s,x)=>s+c[1](x.t,x.w),0)))))))):empty('هنوز کارگری ثبت نشده. از فرم بالا اولین کارگر را اضافه کن.');
-  $('#list').replaceChildren(...(all.some(x=>x.t.total>0)?[champions(all)]:[]),table,...(all.length?[btn('گزارش PDF حقوق این ماه',()=>payPdf(all),'p')]:[]),payRules());
+  $('#list').replaceChildren(...(all.some(x=>x.t.total>0)?[champions(all)]:[]),table,...(all.length?[bossCard(all)]:[]),payRules());
 }
 /* تابلو، گزارش روز، بهترین کارگر، صدا */
 const todayKey=()=>parseDate(isoDay());
