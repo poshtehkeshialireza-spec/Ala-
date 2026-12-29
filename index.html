@@ -118,7 +118,7 @@ window.restore=async input=>{const m=document.getElementById('bmsg');try{const s
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 <main>
-<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۸</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
+<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۹</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
 <nav class="nav"><button id="t0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>خانه</span></button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h4v16zM7 17h2M13 17h2"/></svg><span>تولید</span></button><button id="t1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>انبار</span></button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-5 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>قالب</span></button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h6"/></svg><span>سفارش</span></button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>قیمت</span></button><button id="t6" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01"/></svg><span>حقوق</span></button></nav>
 <div id="msg" role="status"></div>
 <div id="sum"></div>
@@ -565,7 +565,7 @@ function dayCalc(w,x,d,off){
   const R=rules(),hr=w.type==='hour',r={h:0,ot:0,bad:false,manual:false,present:x?.s==='حاضر'};
   if(r.present){const i=hour(x.i),o=hour(x.o);
     if(isNaN(i)||isNaN(o))r.bad=true;else{let h=((o-i)%24+24)%24;if(!hr&&h>=6)h=Math.max(0,h-R.lunch);r.h=h;r.ot=hr?h:Math.max(0,h-(off?0:d.w==='پنجشنبه'?R.thu:R.week))}}
-  if(String(x?.e??'').trim()){const v=num(x.e);if(v>=0&&v<=24){r.ot=v;r.manual=true;r.bad=false}else r.bad=true}
+  if(String(x?.e??'').trim()){const v=num(x.e);if(v>=0&&v<=24){r.manual=v>0;r.add=v;r.h+=v;r.ot+=v}else r.bad=true}
   return r;
 }
 function payCalc(w,a){
@@ -617,12 +617,12 @@ function workerView(w){
     ...(t.bad?[el('div',{className:'bad',textContent:fa(t.bad)+' روز ساعت ناقص دارد و حساب نشده.'})]:[]))};
   let rows=[];
   const paintDays=()=>{for(const r of rows){const c=dayCalc(w,{s:r.s.value,i:r.i.value,o:r.o.value,e:r.e.value},r.d,r.hol||r.d.w==='جمعه');
-    r.info.className='dinfo'+(c.bad?' bad':'');r.info.textContent=c.bad?'ساعت را درست بنویس':c.present||c.manual?'ساعت کار: '+fa(c.h)+'،  '+(hr?'ساعت قابل پرداخت: ':'اضافه‌کاری: ')+fa(c.ot)+(c.manual?' (دستی)':''):''}};
+    r.info.className='dinfo'+(c.bad?' bad':'');r.info.textContent=c.bad?'ساعت را درست بنویس':c.present||c.manual?'ساعت کار: '+fa(c.h)+'،  '+(hr?'ساعت قابل پرداخت: ':'اضافه‌کاری: ')+fa(c.ot)+(c.manual?' (با '+fa(c.add)+' ساعتی که خودت دادی)':''):''}};
   const keep=()=>{paintDays();return save('att',attId(w.id),a).then(show_)};
   rows=monthDays(payMonth).map(d=>{
-    const hol=H.includes(d.n),x=a.days[d.n],s=el('select',{ariaLabel:'وضعیت روز '+d.n},...['','حاضر','غیبت','تعطیل'].map(v=>el('option',{value:v,textContent:v||'—'}))),i=field('ورود'),o=field('خروج'),e=field('خودکار','decimal'),info=el('div',{className:'dinfo'});e.ariaLabel='اضافه‌کاری دستی روز '+d.n;e.value=x?.e??'';
+    const hol=H.includes(d.n),x=a.days[d.n],s=el('select',{ariaLabel:'وضعیت روز '+d.n},...['','حاضر','غیبت','تعطیل'].map(v=>el('option',{value:v,textContent:v||'—'}))),i=field('ورود'),o=field('خروج'),e=field('۰','decimal'),info=el('div',{className:'dinfo'});e.ariaLabel='اضافه‌کاری دستی روز '+d.n;e.value=x?.e??'';
     i.ariaLabel='ورود روز '+d.n;o.ariaLabel='خروج روز '+d.n;s.value=x?.s??(hol?'تعطیل':'');i.value=x?.i??(hr?'':'7');o.value=x?.o??(hr?'':'19');
-    i.oninput=o.oninput=e.oninput=()=>paintDays();s.onchange=i.onchange=o.onchange=e.onchange=()=>{if(hr&&!s.value&&i.value&&o.value)s.value='حاضر';a.days[d.n]={s:s.value,i:i.value,o:o.value,e:e.value};keep()};
+    i.oninput=o.oninput=()=>paintDays();let wait;e.oninput=()=>{a.days[d.n]={s:s.value,i:i.value,o:o.value,e:e.value};paintDays();show_();clearTimeout(wait);wait=setTimeout(keep,600)};s.onchange=i.onchange=o.onchange=e.onchange=()=>{if(hr&&!s.value&&i.value&&o.value)s.value='حاضر';a.days[d.n]={s:s.value,i:i.value,o:o.value,e:e.value};keep()};
     return {d,hol,s,i,o,e,info,row:el('div',{className:'day'},el('span',{className:hol||d.w==='جمعه'?'warn':''},fa(d.n),el('small',{textContent:d.w})),s,i,o,e,info)}});
   const extra=[['bonus','اضافات (پاداش و مزایا)'],['loan','کسر وام / قسط'],['advance','مساعده'],['bank','واریز به حساب']].map(([k,l])=>{const v=field(l,'decimal');v.value=a[k]||'';
     v.onchange=()=>{const n=num(v.value||0);if(!(n>=0))return msg('عدد را درست بنویس.');msg('');a[k]=n;keep()};return el('label',{},el('small',{textContent:l}),v)});
@@ -630,7 +630,7 @@ function workerView(w){
   const wage=field('مزد روزانه','decimal'),otw=field('مزد ساعت','decimal');wage.value=w.wage;otw.value=w.otw;
   show_();paintDays();
   return [el('div',{className:'card'},btn('بازگشت',()=>{payOpen=null;confirmDel=null;msg('');render();scrollTo(0,0)}),el('b',{textContent:w.name})),sum,
-    el('div',{className:'card'},el('b',{textContent:'کارت کارکرد'}),el('small',{textContent:'ساعت ۱۵ و نیم را 15:30 یا 15.30 بنویس. شیفت شب: ورود 19 و خروج 7.'}),...(hr?[el('small',{textContent:'کارگر ساعتی: فقط ورود و خروج روزهایی که آمده را بنویس.'})]:[fill]),el('small',{textContent:'خانه «اضافه دستی» را خالی بگذار تا خودکار حساب شود. اگر عدد بنویسی، همان عدد برای آن روز حساب می‌شود.'}),el('div',{className:'day dh'},...['روز','وضعیت','ورود','خروج','اضافه دستی'].map(t=>el('span',{textContent:t}))),...rows.map(r=>r.row)),
+    el('div',{className:'card'},el('b',{textContent:'کارت کارکرد'}),el('small',{textContent:'ساعت ۱۵ و نیم را 15:30 یا 15.30 بنویس. شیفت شب: ورود 19 و خروج 7.'}),...(hr?[el('small',{textContent:'کارگر ساعتی: فقط ورود و خروج روزهایی که آمده را بنویس.'})]:[fill]),el('small',{textContent:'در خانه «اضافه من» هر چند ساعت بنویسی، به ساعت کار و اضافه‌کاری همان روز جمع می‌شود. اگر ساعت خروج، آن اضافه‌کاری را دارد، دوباره اینجا ننویس.'}),el('div',{className:'day dh'},...['روز','وضعیت','ورود','خروج','+ اضافه من'].map(t=>el('span',{textContent:t}))),...rows.map(r=>r.row)),
     el('div',{className:'card'},el('b',{textContent:'اضافات و کسرها (تومان)'}),...extra),
     el('div',{className:'card'},el('b',{textContent:'مزد این کارگر'}),...(hr?[]:[el('label',{},el('small',{textContent:'مزد روزانه'}),wage)]),el('label',{},el('small',{textContent:hr?'مزد هر ساعت':'مزد هر ساعت اضافه‌کاری'}),otw),
       btn('ذخیره مزد',async()=>{const x=num(wage.value),y=num(otw.value);if(!(hr?y>0:x>0&&y>=0))return msg('مزد را درست بنویس.');w={...w,wage:x,otw:y};await save('workers',w.id,copy(w));show_();msg('ذخیره شد.')}),
