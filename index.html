@@ -122,7 +122,7 @@ window.restore=async input=>{const m=document.getElementById('bmsg');try{const s
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 <main>
-<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۱۵</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
+<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۱۶</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
 <nav class="nav"><button id="t0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>خانه</span></button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h4v16zM7 17h2M13 17h2"/></svg><span>تولید</span></button><button id="t1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>انبار</span></button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-5 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>قالب</span></button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h6"/></svg><span>سفارش</span></button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>قیمت</span></button><button id="t6" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01"/></svg><span>حقوق</span></button></nav>
 <div id="msg" role="status"></div>
 <div id="sum"></div>
@@ -246,7 +246,7 @@ function tableRow(p,cols,cells,bold){
   let x=1210;p.g.font=(bold?'bold ':'')+FONT(21);
   cells.forEach((t,i)=>{const w=cols[i][1];x-=w;p.g.strokeRect(x,p.y,w,48);p.g.fillText(t,x+w/2,p.y+25,w-10)});p.y+=48;
 }
-const toPage=p=>({w:1240,h:1754,jpg:Uint8Array.from(atob(p.c.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0))});
+const toPage=p=>({w:p.c.width,h:p.c.height,jpg:Uint8Array.from(atob(p.c.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0))});
 function tablePages(title,cols,rows,off=0){
   const pages=[];let p=null;const fresh=()=>{p=sheet(title,'تاریخ چاپ '+today()+'   صفحه '+fa(pages.length+1+off));tableRow(p,cols,cols.map(c=>c[0]),true)};
   fresh();
@@ -698,37 +698,22 @@ function words(n){
   const three=v=>{const a=[];if(v>99)a.push(h[Math.floor(v/100)]);v%=100;if(v>19){a.push(d[Math.floor(v/10)]);v%=10}if(v)a.push(y[v]);return a.join(' و ')};
   const out=[];['','هزار','میلیون','میلیارد','هزار میلیارد'].forEach(u=>{const v=n%1000;if(v)out.unshift(three(v)+(u?' '+u:''));n=Math.floor(n/1000)});return out.join(' و ');
 }
-function slipPage(w,t){
-  const a=attOf(w.id)||{},hr=w.type==='hour',p=sheet('آلا پلاستیک - فیش حقوقی و تسویه ماهانه','ماه '+payMonth+'   -   تاریخ صدور '+today()+'   -   مبلغ‌ها به تومان'),g=p.g;
-  const box=(x,y,wd,h,fill)=>{if(fill){g.fillStyle=fill;g.fillRect(x,y,wd,h)}g.strokeRect(x,y,wd,h);g.fillStyle='#000'};
-  const right=(txt,x,y,max,font,color)=>{g.font=font||FONT(24);g.fillStyle=color||'#000';g.textAlign='right';g.fillText(txt,x,y,max);g.textAlign='center';g.fillStyle='#000'};
-  g.lineWidth=4;g.strokeRect(14,14,1212,1726);g.lineWidth=2;
-  box(30,160,1180,100,'#f1f5f8');right('نام و نام خانوادگی کارگر: '+w.name,1190,190,700,'bold '+FONT(28));right('نوع کار: '+(hr?'ساعتی':'روزمزد'),440,190,400);
-  right(hr?'مزد هر ساعت: '+money(w.otw):'مزد روزانه: '+money(w.wage)+'        مزد هر ساعت اضافه‌کاری: '+money(w.otw),1190,232,1150);
-  const half=(x,head,color,rows)=>{box(x,278,580,44,'#e8eef3');g.font='bold '+FONT(24);g.fillStyle=color;g.fillText(head,x+290,301);g.fillStyle='#000';
-    rows.forEach(([k,v,bold],i)=>{const y=322+i*44;box(x,y,580,44);right(k,x+565,y+23,330,(bold?'bold ':'')+FONT(22));g.textAlign='left';g.font=(bold?'bold ':'')+FONT(23);g.fillStyle=bold?color:'#000';g.fillText(v,x+15,y+23,220);g.textAlign='center';g.fillStyle='#000'})};
-  half(630,'دریافتی‌ها (اضافه)','#137a3d',[['روز کارکرد',fa(t.days)],['ساعت کار',fa(t.hours)],['ساعت اضافه‌کاری',hr?'—':fa(t.ot)],[hr?'مزد ساعت‌ها':'مزد روزها',money(hr?t.extra:t.base)],['مزد اضافه‌کاری',hr?'—':money(t.extra)],['پاداش و مزایا',money(t.bonus)],['جمع دریافتی',money(t.total),true]]);
-  half(30,'کسرها (کم شده)','#c0271d',[['وام / قسط',money(t.loan)],['مساعده',money(t.advance)],['واریز به حساب',money(t.bank)],['روز غیبت',fa(t.abs)],['',''],['',''],['جمع کسرها',money(t.loan+t.advance+t.bank),true]]);
-  const debt=t.rest<0;box(30,646,1180,96,'#fff6d8');g.font='bold '+FONT(34);g.fillText((debt?'مانده بدهی کارگر: ':'مانده قابل پرداخت (نقدی): ')+money(Math.abs(t.rest))+' تومان',620,676,1150);g.font=FONT(23);g.fillText('به حروف: '+words(t.rest)+' تومان',620,718,1150);
-  const H=holidays(),days=monthDays(payMonth),widths=[45,110,90,80,80,80,95],head=['روز','هفته','وضعیت','ورود','خروج','ساعت','اضافه'];
-  [630,30].forEach((x0,side)=>{const row=(y,cells,fill,bold)=>{let x=x0+580;g.font=(bold?'bold ':'')+FONT(18);cells.forEach((c,i)=>{const wd=widths[i];x-=wd;box(x,y,wd,32,fill);g.fillText(c,x+wd/2,y+17,wd-8)})};
-    row(758,head,'#e8eef3',true);
-    days.slice(side*16,side*16+16).forEach((d,i)=>{const x=a.days?.[d.n],off=H.includes(d.n)||d.w==='جمعه',st=x?.s??(H.includes(d.n)?'تعطیل':''),c=dayCalc(w,x,d,off),on=c.present&&!c.bad;
-      row(790+i*32,[fa(d.n),d.w,st||'—',on?fa(latin(x.i)):'',on?fa(latin(x.o)):'',c.h?fa(c.h):'',c.ot&&!hr?fa(c.ot):''],off?'#f4f4f4':'')})});
-  right('اینجانب '+w.name+' کارکرد و مبلغ‌های این فیش را دیدم و تأیید می‌کنم.',1200,1335,1160);
-  right('مبلغ دریافت‌شده: ............................. تومان     تاریخ دریافت: ......................',1200,1373,1160);
-  const adv=advList(a).map(advText);
-  if(!adv.length)right('توضیحات: ........................................................................................................',1200,1435,1160);
-  else for(let k=0;k<adv.length&&k<12;k+=4)right((k?'':'تاریخ مساعده‌ها:  ')+adv.slice(k,k+4).join('   |   ')+(k===8&&adv.length>12?'   (ادامه در صفحه بعد)':''),1200,1410+k/4*22,1160,FONT(18));
-  [[630,'کارگر',w.name],[30,'صاحب کار (کارفرما)','']].forEach(([x,title,name])=>{box(x,1470,580,250);g.font='bold '+FONT(26);g.fillText(title,x+290,1500);
-    right('نام و نام خانوادگی: '+(name||'..............................'),x+560,1548,540,FONT(22));right('تاریخ: ......................',x+560,1592,540,FONT(22));right('امضا و اثر انگشت:',x+560,1636,540,FONT(22))});
-  const pages=[toPage(p)];
-  if(adv.length>12){const q=sheet('آلا پلاستیک - ادامه دفتر مساعده '+w.name,'ماه '+payMonth);const cols=[['ردیف',120],['تاریخ و مبلغ',560],['توضیح',500]];tableRow(q,cols,cols.map(c=>c[0]),true);advList(a).forEach((x,i)=>tableRow(q,cols,[fa(i+1),advText(x),x.note||'']));pages.push(toPage(q))}
-  return pages;
+const a5=c=>({...toPage({c}),box:[420,595],m:12});
+function twoUp(sheets){
+  const c=el('canvas',{width:2480,height:1754}),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,2480,1754);
+  sheets.forEach((s,i)=>g.drawImage(s,(i?0:1240)+28,40,1184,1674));
+  g.setLineDash([14,12]);g.strokeStyle='#999';g.lineWidth=2;g.beginPath();g.moveTo(1240,0);g.lineTo(1240,1754);g.stroke();
+  const page={...toPage({c}),box:[842,595],m:6};c.width=0;return page;
+}
+/* هر بار فقط دو فیش در حافظه می‌ماند */
+function slipsTwoUp(list){
+  const pages=[];let wait=[];
+  for(const x of list)for(const c of slipPage(x.w,x.t)){wait.push(c);if(wait.length===2){pages.push(twoUp(wait));wait.forEach(c=>c.width=0);wait=[]}}
+  if(wait.length)pages.push(twoUp(wait));return pages;
 }
 const slipName=w=>'fish-'+payMonth.replace('/','-')+'-kargar-'+(data.workers.map(x=>x.id).sort().indexOf(w.id)+1);
 function slip(w,t,share){
-  const pages=slipPage(w,t);
+  const pages=slipPage(w,t).map(a5);
   if(share)return sendFile(new File([makePdf(pages)],slipName(w)+'.pdf',{type:'application/pdf'}));
   download(pages,slipName(w));
 }
@@ -736,7 +721,7 @@ function slip(w,t,share){
 function allSlips(all,share){
   const list=ranked(all);if(!list.length)return msg('اول کارکرد کارگرها را بنویس.');
   msg('دارم فیش‌ها را می‌سازم…');
-  setTimeout(()=>{const name='fish-hame-'+payMonth.replace('/','-'),pages=list.sort((a,b)=>a.w.name.localeCompare(b.w.name,'fa')).flatMap(x=>slipPage(x.w,x.t));
+  setTimeout(()=>{const name='fish-hame-'+payMonth.replace('/','-'),pages=slipsTwoUp(list.sort((a,b)=>a.w.name.localeCompare(b.w.name,'fa')));
     if(!share)return download(pages,name);
     const file=new File([makePdf(pages)],name+'.pdf',{type:'application/pdf'}),go=btn('✅ آماده شد، بزن تا ارسال شود',()=>{go.remove();sendFile(file)},'p');
     $('#slipsend')?.replaceChildren(go);msg('فیش‌ها آماده شد. دکمه ارسال را بزن.');go.scrollIntoView({block:'center'})},50);
@@ -744,17 +729,17 @@ function allSlips(all,share){
 function slipPage(w,t){
   const a=attOf(w.id)||{},hr=w.type==='hour',p=sheet('آلا پلاستیک - فیش حقوقی و تسویه ماهانه','ماه '+payMonth+'   -   تاریخ صدور '+today()+'   -   مبلغ‌ها به تومان'),g=p.g;
   const box=(x,y,wd,h,fill)=>{if(fill){g.fillStyle=fill;g.fillRect(x,y,wd,h)}g.strokeRect(x,y,wd,h);g.fillStyle='#000'};
-  const right=(txt,x,y,max,font,color)=>{g.font=font||FONT(24);g.fillStyle=color||'#000';g.textAlign='right';g.fillText(txt,x,y,max);g.textAlign='center';g.fillStyle='#000'};
+  const right=(txt,x,y,max,font,color)=>{g.font=font||FONT(26);g.fillStyle=color||'#000';g.textAlign='right';g.fillText(txt,x,y,max);g.textAlign='center';g.fillStyle='#000'};
   g.lineWidth=4;g.strokeRect(14,14,1212,1726);g.lineWidth=2;
   box(30,160,1180,100,'#f1f5f8');right('نام و نام خانوادگی کارگر: '+w.name,1190,190,700,'bold '+FONT(28));right('نوع کار: '+(hr?'ساعتی':'روزمزد'),440,190,400);
   right(hr?'مزد هر ساعت: '+money(w.otw):'مزد روزانه: '+money(w.wage)+'        مزد هر ساعت اضافه‌کاری: '+money(w.otw),1190,232,1150);
   const half=(x,head,color,rows)=>{box(x,278,580,44,'#e8eef3');g.font='bold '+FONT(24);g.fillStyle=color;g.fillText(head,x+290,301);g.fillStyle='#000';
-    rows.forEach(([k,v,bold],i)=>{const y=322+i*44;box(x,y,580,44);right(k,x+565,y+23,330,(bold?'bold ':'')+FONT(22));g.textAlign='left';g.font=(bold?'bold ':'')+FONT(23);g.fillStyle=bold?color:'#000';g.fillText(v,x+15,y+23,220);g.textAlign='center';g.fillStyle='#000'})};
+    rows.forEach(([k,v,bold],i)=>{const y=322+i*44;box(x,y,580,44);right(k,x+565,y+23,330,(bold?'bold ':'')+FONT(25));g.textAlign='left';g.font=(bold?'bold ':'')+FONT(26);g.fillStyle=bold?color:'#000';g.fillText(v,x+15,y+23,220);g.textAlign='center';g.fillStyle='#000'})};
   half(630,'دریافتی‌ها (اضافه)','#137a3d',[['روز کارکرد',fa(t.days)],['ساعت کار',fa(t.hours)],['ساعت اضافه‌کاری',hr?'—':fa(t.ot)],[hr?'مزد ساعت‌ها':'مزد روزها',money(hr?t.extra:t.base)],['مزد اضافه‌کاری',hr?'—':money(t.extra)],['پاداش و مزایا',money(t.bonus)],['جمع دریافتی',money(t.total),true]]);
   half(30,'کسرها (کم شده)','#c0271d',[['وام / قسط',money(t.loan)],['مساعده',money(t.advance)],['واریز به حساب',money(t.bank)],['روز غیبت',fa(t.abs)],['',''],['',''],['جمع کسرها',money(t.loan+t.advance+t.bank),true]]);
-  const debt=t.rest<0;box(30,646,1180,96,'#fff6d8');g.font='bold '+FONT(34);g.fillText((debt?'مانده بدهی کارگر: ':'مانده قابل پرداخت (نقدی): ')+money(Math.abs(t.rest))+' تومان',620,676,1150);g.font=FONT(23);g.fillText('به حروف: '+words(t.rest)+' تومان',620,718,1150);
+  const debt=t.rest<0;box(30,646,1180,96,'#fff6d8');g.font='bold '+FONT(34);g.fillText((debt?'مانده بدهی کارگر: ':'مانده قابل پرداخت (نقدی): ')+money(Math.abs(t.rest))+' تومان',620,676,1150);g.font=FONT(26);g.fillText('به حروف: '+words(t.rest)+' تومان',620,718,1150);
   const H=holidays(),days=monthDays(payMonth),widths=[45,110,90,80,80,80,95],head=['روز','هفته','وضعیت','ورود','خروج','ساعت','اضافه'];
-  [630,30].forEach((x0,side)=>{const row=(y,cells,fill,bold)=>{let x=x0+580;g.font=(bold?'bold ':'')+FONT(18);cells.forEach((c,i)=>{const wd=widths[i];x-=wd;box(x,y,wd,32,fill);g.fillText(c,x+wd/2,y+17,wd-8)})};
+  [630,30].forEach((x0,side)=>{const row=(y,cells,fill,bold)=>{let x=x0+580;g.font=(bold?'bold ':'')+FONT(21);cells.forEach((c,i)=>{const wd=widths[i];x-=wd;box(x,y,wd,32,fill);g.fillText(c,x+wd/2,y+17,wd-8)})};
     row(758,head,'#e8eef3',true);
     days.slice(side*16,side*16+16).forEach((d,i)=>{const x=a.days?.[d.n],off=H.includes(d.n)||d.w==='جمعه',st=x?.s??(H.includes(d.n)?'تعطیل':''),c=dayCalc(w,x,d,off),on=c.present&&!c.bad;
       row(790+i*32,[fa(d.n),d.w,st||'—',on?fa(latin(x.i)):'',on?fa(latin(x.o)):'',c.h?fa(c.h):'',c.ot&&!hr?fa(c.ot):''],off?'#f4f4f4':'')})});
@@ -762,11 +747,11 @@ function slipPage(w,t){
   right('مبلغ دریافت‌شده: ............................. تومان     تاریخ دریافت: ......................',1200,1373,1160);
   const adv=advList(a).map(advText);
   if(!adv.length)right('توضیحات: ........................................................................................................',1200,1435,1160);
-  else for(let k=0;k<adv.length&&k<12;k+=4)right((k?'':'تاریخ مساعده‌ها:  ')+adv.slice(k,k+4).join('   |   ')+(k===8&&adv.length>12?'   (ادامه در صفحه بعد)':''),1200,1410+k/4*22,1160,FONT(18));
+  else for(let k=0;k<adv.length&&k<12;k+=4)right((k?'':'تاریخ مساعده‌ها:  ')+adv.slice(k,k+4).join('   |   ')+(k===8&&adv.length>12?'   (ادامه در صفحه بعد)':''),1200,1410+k/4*22,1160,FONT(21));
   [[630,'کارگر',w.name],[30,'صاحب کار (کارفرما)','']].forEach(([x,title,name])=>{box(x,1470,580,250);g.font='bold '+FONT(26);g.fillText(title,x+290,1500);
-    right('نام و نام خانوادگی: '+(name||'..............................'),x+560,1548,540,FONT(22));right('تاریخ: ......................',x+560,1592,540,FONT(22));right('امضا و اثر انگشت:',x+560,1636,540,FONT(22))});
-  const pages=[toPage(p)];
-  if(adv.length>12){const q=sheet('آلا پلاستیک - ادامه دفتر مساعده '+w.name,'ماه '+payMonth);const cols=[['ردیف',120],['تاریخ و مبلغ',560],['توضیح',500]];tableRow(q,cols,cols.map(c=>c[0]),true);advList(a).forEach((x,i)=>tableRow(q,cols,[fa(i+1),advText(x),x.note||'']));pages.push(toPage(q))}
+    right('نام و نام خانوادگی: '+(name||'..............................'),x+560,1548,540,FONT(25));right('تاریخ: ......................',x+560,1592,540,FONT(25));right('امضا و اثر انگشت:',x+560,1636,540,FONT(25))});
+  const pages=[p.c];
+  if(adv.length>12){const q=sheet('آلا پلاستیک - ادامه دفتر مساعده '+w.name,'ماه '+payMonth);const cols=[['ردیف',120],['تاریخ و مبلغ',560],['توضیح',500]];tableRow(q,cols,cols.map(c=>c[0]),true);advList(a).forEach((x,i)=>tableRow(q,cols,[fa(i+1),advText(x),x.note||'']));pages.push(q.c)}
   return pages;
 }
 /* گزارش سالانه */
@@ -854,7 +839,7 @@ function workerView(w){
   show_();paintDays();
   return [el('div',{className:'card'},btn('بازگشت',()=>{payOpen=null;confirmDel=null;msg('');render();scrollTo(0,0)}),el('b',{textContent:w.name})),sum,
     advCard(a,()=>keep()),
-    el('div',{className:'card'},el('b',{textContent:'🧾 فیش حقوقی '+w.name}),el('small',{textContent:'یک برگ A4 با ریز کارکرد و جای امضای کارگر و صاحب کار.'}),btn('دانلود فیش برای پرینت',()=>slip(w,payCalc(w,a),false),'p'),btn('📤 ارسال فیش به صاحب کار',()=>slip(w,payCalc(w,a),true),'p')),
+    el('div',{className:'card'},el('b',{textContent:'🧾 فیش حقوقی '+w.name}),el('small',{textContent:'یک برگ A5 (نصف A4) با ریز کارکرد و جای امضای کارگر و صاحب کار.'}),btn('دانلود فیش برای پرینت',()=>slip(w,payCalc(w,a),false),'p'),btn('📤 ارسال فیش به صاحب کار',()=>slip(w,payCalc(w,a),true),'p')),
     el('div',{className:'card'},el('b',{textContent:'کارت کارکرد'}),el('small',{textContent:'ساعت ۱۵ و نیم را 15:30 یا 15.30 بنویس. شیفت شب: ورود 19 و خروج 7.'}),...(hr?[el('small',{textContent:'کارگر ساعتی: فقط ورود و خروج روزهایی که آمده را بنویس.'})]:[fill]),el('small',{textContent:'در خانه «اضافه من» هر چند ساعت بنویسی، به ساعت کار و اضافه‌کاری همان روز جمع می‌شود. اگر ساعت خروج، آن اضافه‌کاری را دارد، دوباره اینجا ننویس.'}),el('div',{className:'day dh'},...['روز','وضعیت','ورود','خروج','+ اضافه من'].map(t=>el('span',{textContent:t}))),...rows.map(r=>r.row)),
     el('div',{className:'card'},el('b',{textContent:'اضافات و کسرها (تومان)'}),...extra),
     el('div',{className:'card'},el('b',{textContent:'مزد این کارگر'}),...(hr?[]:[el('label',{},el('small',{textContent:'مزد روزانه'}),wage)]),el('label',{},el('small',{textContent:hr?'مزد هر ساعت':'مزد هر ساعت اضافه‌کاری'}),otw),
@@ -1014,8 +999,8 @@ function makePdf(pages){
   add('%PDF-1.4\n');
   obj(1,'<</Type/Catalog/Pages 2 0 R>>');
   obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
-  pages.forEach((p,i)=>{const n=3+i*3,draw='q 595 0 0 842 0 0 cm /I Do Q';
-    obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');
+  pages.forEach((p,i)=>{const n=3+i*3,[W,H]=p.box||[595,842],m=p.m||0,draw='q '+(W-2*m)+' 0 0 '+(H-2*m)+' '+m+' '+m+' cm /I Do Q';
+    obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+W+' '+H+']/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');
     obj(n+1,'<</Length '+draw.length+'>>\nstream\n'+draw+'\nendstream');
     obj(n+2,'<</Type/XObject/Subtype/Image/Width '+p.w+'/Height '+p.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.jpg.length+'>>\nstream\n',p.jpg,'\nendstream')});
   const x=len,count=3+pages.length*3;
