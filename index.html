@@ -102,12 +102,14 @@ th.ok,td.ok{color:#4fd98b}th.bad,td.bad{color:#ff7a70}
 .clip{width:100%;max-width:300px;align-self:center;border-radius:14px;margin:8px auto;display:block}.clipbox{display:flex;flex-direction:column;gap:8px}
 @media (min-width:900px){body{font-size:16px}main{max-width:1100px}.nav{inset-inline:max(0px,calc(50% - 450px));border-radius:16px 16px 0 0}}
 .im .flash{opacity:0;transform-origin:156px 96px}.run .flash{animation:flash var(--cyc) ease-out var(--off) infinite}@keyframes flash{0%,11%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(.5)}20%,100%{opacity:0;transform:scale(1.5)}}
+li.inv{flex-direction:column;align-items:stretch;gap:6px}li.inv small{display:block}
+.chk{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:40px}.chk input{width:24px;height:24px;flex:none}.shot{max-width:100%;border-radius:12px}
 </style>
 </head>
 <body>
 <script>
 /* ذخیره روی خود گوشی */
-(()=>{const KEY='kargah-v1',COLS=['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes'],L={};
+(()=>{const KEY='kargah-v1',COLS=['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes','inv'],L={};
 const read=()=>{const t=localStorage.getItem(KEY);return t?JSON.parse(t):{}};
 const emit=c=>{if(L[c]){const s=read()[c]||{};L[c]({metadata:{fromCache:false},docs:Object.entries(s).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))}))})}};
 const write=(c,id,d)=>{const s=read();s[c]=s[c]||{};if(d)s[c][id]=d;else delete s[c][id];localStorage.setItem(KEY,JSON.stringify(s));emit(c)};
@@ -122,7 +124,7 @@ window.restore=async input=>{const m=document.getElementById('bmsg');try{const s
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 <main>
-<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۱۷</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
+<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۲۱</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
 <nav class="nav"><button id="t0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>خانه</span></button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h4v16zM7 17h2M13 17h2"/></svg><span>تولید</span></button><button id="t1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>انبار</span></button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-5 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>قالب</span></button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h6"/></svg><span>سفارش</span></button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>قیمت</span></button><button id="t6" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01"/></svg><span>حقوق</span></button></nav>
 <div id="msg" role="status"></div>
 <div id="sum"></div>
@@ -138,7 +140,7 @@ const $=s=>document.querySelector(s), el=(t,a={},...k)=>{const e=document.create
 const num=v=>{const s=String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\s]/g,'').replace('٫','.');return s===''?NaN:Number(s)};
 const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2}), today=()=>new Date().toLocaleDateString('fa-IR-u-ca-persian');
 const msg=t=>$('#msg').textContent=t;
-let tv=false,tab='home', sel=null, data={items:[],molds:[],prod:[],cfg:[],orders:[],costs:[],live:[],photos:[],workers:[],att:[],notes:[]}, ready={}, open=null, busy=false, confirmDel=null;
+let tv=false,tab='home', sel=null, data={items:[],molds:[],prod:[],cfg:[],orders:[],costs:[],live:[],photos:[],workers:[],att:[],notes:[],inv:[]}, ready={}, open=null, busy=false, confirmDel=null;
 const db=await window.claude?.use('db');
 if(!db){$('#list').replaceChildren(el('div',{className:'card',textContent:'ذخیره‌سازی در دسترس نیست.'}));$('#add').hidden=true;return}
 const stock=x=>x.base+x.log.reduce((s,m)=>s+m.q,0);
@@ -288,10 +290,10 @@ function payPages(all){
   boxes.forEach(([l,v],i)=>{const x=1210-(i%4+1)*295,y=p.y+Math.floor(i/4)*130;p.g.fillStyle='#f1f5f8';p.g.fillRect(x+6,y,283,118);p.g.strokeRect(x+6,y,283,118);p.g.fillStyle='#000';p.g.font=FONT(22);p.g.fillText(l,x+147,y+30);p.g.font='bold '+FONT(36);p.g.fillText(v,x+147,y+80,270)});
   if(rank.length){p.g.fillStyle='#000';p.g.font='bold '+FONT(40);p.g.fillText('🏆 قهرمانان حقوق این ماه',620,p.y+370);drawPodium(p.g,rank,620,p.y+1300,1.45,99)}
   const pages=[toPage(p)];
-  const cols=[['نام',190],['روز',50],['ساعت',80],['اضافه‌کاری',75],['پاداش',105],['جمع',130],['وام',105],['مساعده',105],['واریز',105],['مانده نقدی',130],['امضا',100]],tint={4:'#137a3d',6:'#c0271d',7:'#c0271d',8:'#c0271d'};
+  const cols=[['نام',170],['روز',45],['ساعت',70],['اضافه‌کاری',75],['دستی',70],['پاداش',105],['جمع',120],['وام',105],['مساعده',105],['واریز',105],['مانده نقدی',120],['امضا',90]],tint={4:'#137a3d',5:'#137a3d',7:'#c0271d',8:'#c0271d',9:'#c0271d'};
   const signed=(v,sg)=>(v?sg:'')+money(v);
-  const rows=[...all].sort((a,b)=>b.t.total-a.t.total).map(({w,t},i)=>[fa(i+1)+'. '+w.name,fa(t.days),fa(t.hours),fa(t.ot),signed(t.bonus,'+'),money(t.total),signed(t.loan,'−'),signed(t.advance,'−'),signed(t.bank,'−'),money(t.rest),'']);
-  rows.push(['جمع کل','',fa(sum(x=>x.t.hours)),fa(sum(x=>x.t.ot)),signed(sum(x=>x.t.bonus),'+'),money(sum(x=>x.t.total)),signed(sum(x=>x.t.loan),'−'),signed(sum(x=>x.t.advance),'−'),signed(sum(x=>x.t.bank),'−'),money(sum(x=>x.t.rest)),'']);
+  const rows=[...all].sort((a,b)=>b.t.total-a.t.total).map(({w,t},i)=>[fa(i+1)+'. '+w.name,fa(t.days),fa(t.hours),fa(t.ot),t.mine?'+'+fa(t.mine):'۰',signed(t.bonus,'+'),money(t.total),signed(t.loan,'−'),signed(t.advance,'−'),signed(t.bank,'−'),money(t.rest),'']);
+  rows.push(['جمع کل','',fa(sum(x=>x.t.hours)),fa(sum(x=>x.t.ot)),fa(sum(x=>x.t.mine)),signed(sum(x=>x.t.bonus),'+'),money(sum(x=>x.t.total)),signed(sum(x=>x.t.loan),'−'),signed(sum(x=>x.t.advance),'−'),signed(sum(x=>x.t.bank),'−'),money(sum(x=>x.t.rest)),'']);
   let q;const fresh=()=>{q=sheet(title,'تاریخ چاپ '+today()+'   صفحه '+fa(pages.length+1));tableRow(q,cols,cols.map(c=>c[0]),true)};fresh();
   for(const r of rows){if(q.y>1650){pages.push(toPage(q));fresh()}let x=1210;q.g.font=FONT(21);
     r.forEach((t,i)=>{const w=cols[i][1];x-=w;q.g.fillStyle='#000';q.g.strokeRect(x,q.y,w,48);q.g.fillStyle=tint[i]||'#000';q.g.fillText(t,x+w/2,q.y+25,w-10)});q.y+=48}
@@ -439,7 +441,7 @@ function renderProd(){
     ...table('عملکرد دستگاه‌ها',group((r,d)=>mname(d.machine)),pct),
     ...table('ضایعات هر دستگاه',byScrap((r,d)=>mname(d.machine)),sp),...table('ضایعات هر کارگر',byScrap(r=>r.op||'بدون نام'),sp),...table('ضایعات هر قطعه',byScrap(r=>r.part),sp))]:[];
   $('#q').hidden=true;
-  $('#list').replaceChildren(monthCard(month,m=>{$('#q').value=m;render()}),dayCard(),...(docs.length?[chartCard(docs,month),bestCard(month),btn('گزارش PDF تولید این ماه',()=>prodPdf(docs,month),'p')]:[]),...monthList(docs,month),machineTable(docs),yearCard(),...report,...(docs.length?docs.map(doc=>{
+  $('#list').replaceChildren(monthCard(month,m=>{$('#q').value=m;render()}),cartonBox(),labelBox(),...cartonTable(docs),dayCard(),...(docs.length?[chartCard(docs,month),bestCard(month),btn('گزارش PDF تولید این ماه',()=>prodPdf(docs,month),'p')]:[]),...monthList(docs,month),machineTable(docs),yearCard(),...report,...(docs.length?docs.map(doc=>{
     const t=sum(doc.rows,diff),late=sum(doc.rows,r=>Math.max(0,-diff(r))*r.sec/60),c=t<-0.5?'bad':'ok';
     const head=el('button',{className:'top',type:'button',ariaExpanded:open===doc.id},
       el('span',{},el('b',{textContent:mname(doc.machine)+' · '+doc.rows[0].d.slice(0,7)}),el('small',{textContent:'واقعی '+fa(Math.round(sum(doc.rows,r=>r.act)))+' از '+fa(Math.round(sum(doc.rows,expected)))+' ضرب'}),el('small',{textContent:'عقب‌ماندگی '+fa(Math.round(late))+' دقیقه'})),
@@ -685,12 +687,12 @@ function dayCalc(w,x,d,off){
   return r;
 }
 function payCalc(w,a){
-  const R=rules(),H=holidays(),hr=w.type==='hour',t={days:0,ot:0,abs:0,bad:0,hours:0};
+  const R=rules(),H=holidays(),hr=w.type==='hour',t={days:0,ot:0,abs:0,bad:0,hours:0,mine:0};
   for(const d of monthDays(payMonth)){
     const x=a?.days?.[d.n],hol=H.includes(d.n),off=hol||d.w==='جمعه',s=x?.s??(hol?'تعطیل':'');
     if(s==='غیبت')t.abs++;
     if(s==='تعطیل'&&R.payHol&&!hr)t.days++;
-    const c=dayCalc(w,x,d,off);if(c.bad)t.bad++;t.hours+=c.h;t.ot+=c.ot;
+    const c=dayCalc(w,x,d,off);if(c.bad)t.bad++;t.hours+=c.h;t.ot+=c.ot;t.mine+=c.add||0;
     if(c.present&&!c.bad&&(hr||!off||R.payWork))t.days++;
   }
   t.base=hr?0:t.days*w.wage;t.extra=t.ot*w.otw;
@@ -748,6 +750,7 @@ function allSlips(all,share){
     const file=new File([makePdf(pages)],name+'.pdf',{type:'application/pdf'}),go=btn('✅ آماده شد، بزن تا ارسال شود',()=>{go.remove();sendFile(file)},'p');
     $('#slipsend')?.replaceChildren(go);msg('فیش‌ها آماده شد. دکمه ارسال را بزن.');go.scrollIntoView({block:'center'})},50);
 }
+const faTime=v=>latin(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 function slipPage(w,t){
   const a=attOf(w.id)||{},hr=w.type==='hour',p=sheet('آلا پلاستیک - فیش حقوقی و تسویه ماهانه','ماه '+payMonth+'   -   تاریخ صدور '+today()+'   -   مبلغ‌ها به تومان'),g=p.g;
   const box=(x,y,wd,h,fill)=>{if(fill){g.fillStyle=fill;g.fillRect(x,y,wd,h)}g.strokeRect(x,y,wd,h);g.fillStyle='#000'};
@@ -757,14 +760,15 @@ function slipPage(w,t){
   right(hr?'مزد هر ساعت: '+money(w.otw):'مزد روزانه: '+money(w.wage)+'        مزد هر ساعت اضافه‌کاری: '+money(w.otw),1190,232,1150);
   const half=(x,head,color,rows)=>{box(x,278,580,44,'#e8eef3');g.font='bold '+FONT(24);g.fillStyle=color;g.fillText(head,x+290,301);g.fillStyle='#000';
     rows.forEach(([k,v,bold],i)=>{const y=322+i*44;box(x,y,580,44);right(k,x+565,y+23,330,(bold?'bold ':'')+FONT(25));g.textAlign='left';g.font=(bold?'bold ':'')+FONT(26);g.fillStyle=bold?color:'#000';g.fillText(v,x+15,y+23,220);g.textAlign='center';g.fillStyle='#000'})};
-  half(630,'دریافتی‌ها (اضافه)','#137a3d',[['روز کارکرد',fa(t.days)],['ساعت کار',fa(t.hours)],['ساعت اضافه‌کاری',hr?'—':fa(t.ot)],[hr?'مزد ساعت‌ها':'مزد روزها',money(hr?t.extra:t.base)],['مزد اضافه‌کاری',hr?'—':money(t.extra)],['پاداش و مزایا',money(t.bonus)],['جمع دریافتی',money(t.total),true]]);
+  half(630,'دریافتی‌ها (اضافه)','#137a3d',[['روز کارکرد',fa(t.days)],['ساعت کار',fa(t.hours)],['ساعت اضافه‌کاری',(hr?'—':fa(t.ot))+(t.mine?' (دستی '+fa(t.mine)+')':'')],[hr?'مزد ساعت‌ها':'مزد روزها',money(hr?t.extra:t.base)],['مزد اضافه‌کاری',hr?'—':money(t.extra)],['پاداش و مزایا',money(t.bonus)],['جمع دریافتی',money(t.total),true]]);
   half(30,'کسرها (کم شده)','#c0271d',[['وام / قسط',money(t.loan)],['مساعده',money(t.advance)],['واریز به حساب',money(t.bank)],['روز غیبت',fa(t.abs)],['',''],['',''],['جمع کسرها',money(t.loan+t.advance+t.bank),true]]);
   const debt=t.rest<0;box(30,646,1180,96,'#fff6d8');g.font='bold '+FONT(34);g.fillText((debt?'مانده بدهی کارگر: ':'مانده قابل پرداخت (نقدی): ')+money(Math.abs(t.rest))+' تومان',620,676,1150);g.font=FONT(26);g.fillText('به حروف: '+words(t.rest)+' تومان',620,718,1150);
-  const H=holidays(),days=monthDays(payMonth),widths=[45,110,90,80,80,80,95],head=['روز','هفته','وضعیت','ورود','خروج','ساعت','اضافه'];
+  const H=holidays(),days=monthDays(payMonth),widths=[45,105,90,68,68,68,68,68],head=['روز','هفته','وضعیت','ورود','خروج','ساعت','اضافه','دستی'];
   [630,30].forEach((x0,side)=>{const row=(y,cells,fill,bold)=>{let x=x0+580;g.font=(bold?'bold ':'')+FONT(21);cells.forEach((c,i)=>{const wd=widths[i];x-=wd;box(x,y,wd,32,fill);g.fillText(c,x+wd/2,y+17,wd-8)})};
     row(758,head,'#e8eef3',true);
     days.slice(side*16,side*16+16).forEach((d,i)=>{const x=a.days?.[d.n],off=H.includes(d.n)||d.w==='جمعه',st=x?.s??(H.includes(d.n)?'تعطیل':''),c=dayCalc(w,x,d,off),on=c.present&&!c.bad;
-      row(790+i*32,[fa(d.n),d.w,st||'—',on?fa(latin(x.i)):'',on?fa(latin(x.o)):'',c.h?fa(c.h):'',c.ot&&!hr?fa(c.ot):''],off?'#f4f4f4':'')})});
+      row(790+i*32,[fa(d.n),d.w,st||'—',on?faTime(x.i):'',on?faTime(x.o):'',c.h?fa(c.h):'',c.ot&&!hr?fa(c.ot):'',c.add?'+'+fa(c.add):''],off?'#f4f4f4':'')})});
+  box(30,1270,580,32,'#fff6d8');g.font='bold '+FONT(22);g.fillText('جمع اضافه‌کاری دستی: '+fa(t.mine)+' ساعت',320,1287,560);
   right('اینجانب '+w.name+' کارکرد و مبلغ‌های این فیش را دیدم و تأیید می‌کنم.',1200,1335,1160);
   right('مبلغ دریافت‌شده: ............................. تومان     تاریخ دریافت: ......................',1200,1373,1160);
   const adv=advList(a).map(advText);
@@ -893,7 +897,7 @@ function renderPay(){
     el('div',{className:'scroll'},el('table',{},el('thead',{},el('tr',{},...PAYCOLS.map(c=>el('th',{className:c[2]||'',textContent:c[0]})))),
       el('tbody',{},...list.map(({w,t})=>el('tr',{},el('th',{},btn(w.name,()=>{payOpen=w.id;msg('');render();scrollTo(0,0)})),...PAYCOLS.slice(1).map(c=>payCell(c,c[1](t,w))))),
         el('tr',{},el('th',{textContent:'جمع کل'}),...PAYCOLS.slice(1).map(c=>payCell(c,all.reduce((s,x)=>s+c[1](x.t,x.w),0)))))))):empty('هنوز کارگری ثبت نشده. از فرم بالا اولین کارگر را اضافه کن.');
-  $('#list').replaceChildren(monthCard(payMonth,setPayMonth),...(all.some(x=>x.t.total>0)?[champions(all)]:[]),table,...(all.length?[bossCard(all),yearCard()]:[]),payRules());
+  $('#list').replaceChildren(monthCard(payMonth,setPayMonth),...(data.workers.length?[attBox(),shiftBox()]:[]),...(all.some(x=>x.t.total>0)?[champions(all)]:[]),table,...(all.length?[bossCard(all),yearCard()]:[]),payRules());
 }
 /* تابلو، گزارش روز، بهترین کارگر، صدا */
 const todayKey=()=>parseDate(isoDay());
@@ -987,6 +991,205 @@ function openHelp(){
   document.body.append(sheetEl);T[helpTab][1](body);
 }
 document.body.append(el('button',{type:'button',className:'fab',textContent:'🧰',ariaLabel:'کمک‌دست',onclick:openHelp}));
+/* فاکتور ورود و خروج */
+const INV={out:'فاکتور خروج کالا',in:'فاکتور ورود کالا'};
+function invPages(v){
+  const cols=[['ردیف',80],['شرح کالا / مواد',440],['تعداد / وزن',200],['واحد',140],['توضیح',320]],pages=[];let p,g;
+  const text=(t,x,y,font,al,max)=>{g.font=font;g.textAlign=al||'center';g.fillText(t,x,y,max);g.textAlign='center'};
+  const fresh=()=>{p=sheet('آلا پلاستیک - '+INV[v.type],'شماره '+fa(v.no)+'   -   تاریخ '+fa(v.d.split('/')[0]).replace(/٬/g,'')+'/'+v.d.split('/').slice(1).map(x=>fa(+x)).join('/')+(pages.length?'   -   صفحه '+fa(pages.length+1):''));g=p.g;
+    [['از طرف (فرستنده):',v.from,630],['به (گیرنده):',v.to,30]].forEach(([k,val,x])=>{g.strokeRect(x,p.y,580,110);text(k,x+560,p.y+30,FONT(25),'right');text(val,x+290,p.y+75,'bold '+FONT(34),'center',540)});
+    p.y+=140;head()};
+  const head=()=>{let x=1210;g.fillStyle='#e8eef3';g.fillRect(30,p.y,1180,56);g.fillStyle='#000';for(const [t,w] of cols){x-=w;g.strokeRect(x,p.y,w,56);text(t,x+w/2,p.y+29,'bold '+FONT(26),'center',w-10)}p.y+=56};
+  const row=cells=>{let x=1210;cells.forEach((t,i)=>{const w=cols[i][1];x-=w;g.strokeRect(x,p.y,w,58);text(t,x+w/2,p.y+30,FONT(28),'center',w-12)});p.y+=58};
+  fresh();
+  v.lines.forEach((l,i)=>{if(p.y>1400){pages.push(a5(p.c));fresh()}row([fa(i+1),l.name,fa(l.qty),l.unit,l.note||''])});
+  for(let i=v.lines.length;i<8&&p.y<1300;i++)row(['','','','','']);
+  const sums={};for(const l of v.lines)sums[l.unit]=(sums[l.unit]||0)+l.qty;
+  p.y+=40;text('جمع: '+Object.entries(sums).map(([u,n])=>fa(n)+' '+u).join('   -   '),1200,p.y,'bold '+FONT(30),'right',1160);
+  text('کالاهای بالا طبق این فاکتور تحویل شد.',1200,p.y+60,FONT(26),'right');
+  [['تحویل‌دهنده',630],['تحویل‌گیرنده',30]].forEach(([t,x])=>{g.strokeRect(x,1500,580,220);text(t,x+290,1532,'bold '+FONT(28));['نام:','تاریخ:','امضا:'].forEach((k,i)=>text(k,x+560,1585+i*48,FONT(26),'right'))});
+  pages.push(a5(p.c));return pages;
+}
+function invFile(v,share){
+  const name='factor-'+v.no,pages=invPages(v);
+  if(share)return sendFile(new File([makePdf(pages)],name+'.pdf',{type:'application/pdf'}));
+  download(pages,name);
+}
+function invYearPages(y){
+  const all=data.inv.filter(v=>v.d.startsWith(y+'/')).sort((a,b)=>a.d.localeCompare(b.d)||a.no-b.no),title='آلا پلاستیک - گزارش سالانه فاکتورها '+fa(y).replace(/٬/g,'');
+  const day=d=>d.split('/').map((x,i)=>fa(+x).replace(/٬/g,'')).join('/');
+  const pages=[];let p;const fresh=()=>{p=sheet(title,'تاریخ چاپ '+today()+'   -   صفحه '+fa(pages.length+1))};
+  const close=()=>pages.push(toPage(p));
+  const table=(head,cols,rows)=>{if(!rows.length)return;const top=()=>{p.g.fillStyle='#e8eef3';const w=cols.reduce((t,c)=>t+c[1],0);p.g.fillRect(1210-w,p.y,w,48);p.g.fillStyle='#000';tableRow(p,cols,cols.map(c=>c[0]),true)};
+    if(p.y>1500){close();fresh()}p.y+=34;p.g.fillStyle='#000';p.g.font='bold '+FONT(30);p.g.fillText(head,620,p.y);p.y+=34;top();for(const r of rows){if(p.y+48>1700){close();fresh();top()}tableRow(p,cols,r)}};
+  fresh();
+  const count=(l,t)=>fa(l.filter(v=>v.type===t).length),goods=new Map();
+  for(const v of all)for(const l of v.lines){const k=l.name+'|'+l.unit,o=goods.get(k)||{name:l.name,unit:l.unit,in:0,out:0};o[v.type]+=l.qty;goods.set(k,o)}
+  p.g.font='bold '+FONT(28);p.g.fillText('تعداد فاکتور: '+fa(all.length)+'   -   ورود: '+count(all,'in')+'   -   خروج: '+count(all,'out'),620,p.y+10);p.y+=40;
+  table('جمع هر کالا و مواد در سال',[['شرح کالا / مواد',500],['واحد',140],['جمع ورود',270],['جمع خروج',270]],[...goods.values()].sort((a,b)=>a.name.localeCompare(b.name,'fa')).map(o=>[o.name,o.unit,fa(o.in),fa(o.out)]));
+  table('ماه به ماه',[['ماه',500],['فاکتور ورود',340],['فاکتور خروج',340]],MONTHS.map((n,i)=>[n,all.filter(v=>+v.d.split('/')[1]===i+1)]).filter(x=>x[1].length).map(([n,l])=>[n,count(l,'in'),count(l,'out')]));
+  table('ریز فاکتورها',[['شماره',90],['تاریخ',150],['نوع',80],['از طرف',180],['به',180],['کالا',300],['مقدار',200]],all.flatMap(v=>v.lines.map(l=>[fa(v.no),day(v.d),v.type==='in'?'ورود':'خروج',v.from,v.to,l.name,fa(l.qty)+' '+l.unit])));
+  if(p.y>1600){close();fresh()}p.y+=80;p.g.fillStyle='#000';p.g.font=FONT(26);p.g.fillText('امضای تهیه‌کننده: ..........................          امضای صاحب کار: ..........................',620,p.y,1160);
+  close();return pages;
+}
+function invYear(y,share){
+  if(!data.inv.some(v=>v.d.startsWith(y+'/')))return msg('برای این سال فاکتوری ثبت نشده.');
+  const name='factor-salaneh-'+y,pages=invYearPages(y);
+  if(share)return sendFile(new File([makePdf(pages)],name+'.pdf',{type:'application/pdf'}));
+  download(pages,name);
+}
+let invUI=null;
+function invBox(){
+  if(!invUI){
+    const type=el('select',{ariaLabel:'نوع فاکتور'},el('option',{value:'out',textContent:'خروج (کالا رفت)'}),el('option',{value:'in',textContent:'ورود (کالا یا مواد آمد)'}));
+    const date=field('تاریخ، مثل 1405/10/11'),from=field('از طرف (فرستنده)'),to=field('به (گیرنده)'),name=field('نام کالا یا مواد'),qty=field('تعداد یا وزن','decimal'),note=field('توضیح (دلخواه)');
+    const unit=el('select',{ariaLabel:'واحد'},...['کارتن','کیلو','عدد'].map(u=>el('option',{value:u,textContent:u})));
+    from.setAttribute('list','inv-people');to.setAttribute('list','inv-people');name.setAttribute('list','inv-names');
+    const people=el('datalist',{id:'inv-people'}),names=el('datalist',{id:'inv-names'}),draft=el('ul'),list=el('ul'),head=el('b'),body=el('div',{className:'clipbox',hidden:true});
+    const lines=[];
+    const paintDraft=()=>draft.replaceChildren(...lines.map((l,k)=>el('li',{},el('span',{textContent:l.name+(l.note?' · '+l.note:'')}),el('b',{textContent:fa(l.qty)+' '+l.unit}),btn('حذف',()=>{lines.splice(k,1);paintDraft()}))));
+    name.onchange=()=>{const it=data.items.find(x=>x.name===name.value.trim());if(it)unit.value=it.unit};
+    const add=()=>{const n=name.value.trim(),q=num(qty.value);if(!n||!(q>0)){msg('نام کالا و تعداد یا وزن را بنویس.');return false}msg('');lines.push({name:n,qty:q,unit:unit.value,note:note.value.trim()});name.value=qty.value=note.value='';paintDraft();return true};
+    const close=async()=>{
+      if(!ready.inv||!ready.items)return;
+      if(name.value.trim()||qty.value.trim()){if(!add())return}
+      const d=parseDate(date.value);
+      if(!d)return msg('تاریخ را مثل 1405/10/11 بنویس.');if(!from.value.trim()||!to.value.trim())return msg('«از طرف» و «به» را بنویس.');if(!lines.length)return msg('اول حداقل یک کالا اضافه کن.');
+      const v={no:data.inv.reduce((m,x)=>Math.max(m,x.no),0)+1,type:type.value,d,from:from.value.trim(),to:to.value.trim(),lines:lines.slice(),ref:'inv'+Date.now()};
+      if(!await save('inv',null,v))return;
+      /* اگر نام و واحد با کالای انبار یکی باشد، موجودی هم عوض می‌شود */
+      const moved=new Map();for(const l of v.lines){const it=data.items.find(x=>x.name===l.name&&x.unit===l.unit);if(it)moved.set(it.id,(moved.get(it.id)||0)+l.qty)}
+      for(const [id,q] of moved){const it=data.items.find(x=>x.id===id),b=copy(it);push(b,{q:v.type==='in'?q:-q,d:v.d,n:INV[v.type]+' شماره '+fa(v.no),ref:v.ref});await save('items',id,b)}
+      lines.length=0;paintDraft();body.hidden=true;invUI.paint();msg('فاکتور '+fa(v.no)+' بسته شد'+(moved.size?' و موجودی انبار عوض شد.':'.')+' از لیست پایین بفرست یا دانلود کن.')};
+    body.append(type,date,from,to,el('b',{textContent:'کالاها'}),name,el('div',{className:'row'},qty,unit),note,btn('➕ اضافه به فاکتور',add),draft,btn('✅ بستن فاکتور',close,'p'),people,names);
+    const open=btn('فاکتور جدید',()=>{body.hidden=!body.hidden;if(!body.hidden&&!date.value)date.value=parseDate(isoDay())},'p');
+    const year=el('select',{ariaLabel:'سال گزارش فاکتور'}),annual=el('div',{className:'clipbox'},el('b',{textContent:'📅 گزارش سالانه فاکتورها (A4)'}),year,
+      btn('📤 ارسال گزارش سالانه به صاحب کار',()=>invYear(year.value,true),'p'),btn('دانلود گزارش A4 برای پرینت',()=>invYear(year.value)));
+    const card=el('div',{className:'card'},el('b',{textContent:'🧾 فاکتور ورود و خروج (A5)'}),open,body,annual,head,list);
+    const paint=()=>{
+      const uniq=a=>[...new Set(a)].map(x=>el('option',{value:x}));
+      people.replaceChildren(...uniq(['آلا پلاستیک',...data.inv.flatMap(v=>[v.from,v.to])]));names.replaceChildren(...uniq([...data.items.map(x=>x.name),...data.inv.flatMap(v=>v.lines.map(l=>l.name))]));
+      const years=[...new Set([...data.inv.map(v=>v.d.slice(0,4)),isoDay().slice(0,4)])].sort().reverse(),was=year.value;
+      year.replaceChildren(...years.map(y=>el('option',{value:y,textContent:'سال '+fa(y).replace(/٬/g,'')})));year.value=years.includes(was)?was:years[0];
+      const all=[...data.inv].sort((a,b)=>b.no-a.no);head.textContent=all.length?'فاکتورهای بسته‌شده':'';
+      list.replaceChildren(...all.slice(0,30).map(v=>{let sure=false;const del=btn('حذف',async()=>{if(!sure){sure=true;del.textContent='مطمئنی؟';return}
+          for(const it of [...data.items])await unlog(it.id,v.ref);if(await save('inv',v.id,null))paint()},'bad');
+        return el('li',{className:'inv'},el('span',{textContent:'شماره '+fa(v.no)+' · '+(v.type==='in'?'ورود':'خروج')+' · '+v.from+' ← '+v.to},el('small',{textContent:v.d+' · '+v.lines.map(l=>l.name+' '+fa(l.qty)+' '+l.unit).join('، ')})),
+          el('div',{className:'row'},btn('ارسال',()=>invFile(v,true),'p'),btn('دانلود برای پرینت',()=>invFile(v)),del))}));
+    };
+    invUI={card,paint};
+  }
+  invUI.paint();return invUI.card;
+}
+/* حساب کارتن، برچسب، کارت قالب، حضور سریع، برنامه شیفت */
+const pdfOut=(pages,name,share)=>share?sendFile(new File([makePdf(pages)],name+'.pdf',{type:'application/pdf'})):download(pages,name);
+const txt=(g,t,x,y,font,al,max)=>{g.font=font;g.textAlign=al||'center';g.fillStyle='#000';g.fillText(t,x,y,max);g.textAlign='center'};
+const moldOf=(part,id)=>data.molds.find(m=>m.id===id)||data.molds.find(m=>m.name===part);
+const boxes=(pieces,per)=>({n:Math.floor(pieces/per),left:pieces%per});
+const boxText=(pieces,per)=>{const b=boxes(pieces,per);return fa(b.n)+' کارتن'+(b.left?' و '+fa(b.left)+' عدد':'')};
+function fold(title,label,...kids){
+  const body=el('div',{className:'clipbox',hidden:true},...kids),open=btn(label,()=>{body.hidden=!body.hidden},'p');
+  return el('div',{className:'card'},el('b',{textContent:title}),open,body);
+}
+const fill=(sel,opts)=>{const v=sel.value;sel.replaceChildren(...opts.map(([value,textContent])=>el('option',{value,textContent})));if(opts.some(o=>String(o[0])===v))sel.value=v};
+const moldOpts=()=>[['','قطعه را انتخاب کن'],...[...data.molds].sort((a,b)=>a.name.localeCompare(b.name,'fa')).map(m=>[m.id,m.name])];
+let boxUI=null,labelUI=null,attUI=null,shiftUI=null;
+function cartonBox(){
+  if(!boxUI){
+    const part=el('select',{ariaLabel:'قطعه کارتن'}),shots=field('ضرب (مثل 1256)','decimal'),cav=field('قطعه در هر ضرب','decimal'),per=field('تعداد در هر کارتن (مثل 24)','decimal'),out=el('div',{className:'dinfo'});cav.value='1';
+    const calc=()=>{const a=num(shots.value),c=num(cav.value),n=num(per.value);out.textContent=a>=0&&c>0&&n>0?fa(a)+' ضرب = '+fa(a*c)+' قطعه = '+boxText(a*c,n):'ضرب و تعداد هر کارتن را بنویس.'};
+    part.onchange=()=>{const m=data.molds.find(x=>x.id===part.value);if(m){cav.value=m.cav||1;per.value=m.per||''}calc()};
+    shots.oninput=cav.oninput=per.oninput=calc;calc();
+    const card=fold('📦 ضرب چند کارتن می‌شود؟','حساب کارتن',part,lab('ضرب',shots),el('div',{className:'row'},lab('قطعه در هر ضرب',cav),lab('تعداد در هر کارتن',per)),out,
+      btn('تعداد کارتن این قطعه را ذخیره کن',async()=>{const m=data.molds.find(x=>x.id===part.value),n=num(per.value),c=num(cav.value);if(!m)return msg('اول قطعه را انتخاب کن. قطعه‌ها در صفحه «قالب» ساخته می‌شوند.');if(!(n>0&&c>0))return msg('عددها را درست بنویس.');if(await save('molds',m.id,{...copy(m),per:n,cav:c}))msg('ذخیره شد.')}));
+    boxUI={card,paint:()=>fill(part,moldOpts())};
+  }
+  boxUI.paint();return boxUI.card;
+}
+/* جمع کارتن هر قطعه از تولید ثبت‌شده */
+function cartonTable(docs){
+  const sum=new Map();for(const r of docs.flatMap(d=>d.rows)){const m=moldOf(r.part,r.mold);if(!(m?.per>0))continue;const o=sum.get(r.part)||{pcs:0,per:m.per};o.pcs+=Math.max(0,r.act*r.cav-(r.scrap||0));sum.set(r.part,o)}
+  return sum.size?[el('div',{className:'card'},el('b',{textContent:'📦 کارتن این ماه (قطعه سالم)'}),el('ul',{},...[...sum].map(([k,o])=>el('li',{},el('span',{textContent:k+' ('+fa(o.per)+' تایی)'}),el('b',{textContent:boxText(o.pcs,o.per)})))))]:[];
+}
+function labelPages(v){
+  const pages=[];let p;
+  for(let i=0;i<v.count;i++){const k=i%8;if(!k){if(p)pages.push(toPage(p));const c=el('canvas',{width:1240,height:1754}),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1240,1754);g.direction='rtl';g.textBaseline='middle';g.lineWidth=3;p={c,g}}
+    const g=p.g,x=k%2?30:630,y=30+Math.floor(k/2)*424;g.strokeRect(x,y,580,404);
+    txt(g,'آلا پلاستیک',x+290,y+45,'bold '+FONT(34));txt(g,v.part,x+290,y+125,'bold '+FONT(58),'center',540);txt(g,'تعداد: '+fa(v.per)+' عدد',x+290,y+210,'bold '+FONT(46));
+    [['تاریخ',v.d],['شیفت',v.shift],['کارگر',v.op||'..............']].forEach(([a,b],j)=>txt(g,a+': '+b,x+550,y+275+j*45,FONT(28),'right',520));
+    txt(g,'کارتن '+fa(i+1)+' از '+fa(v.count),x+40,y+275,FONT(26),'left')}
+  pages.push(toPage(p));return pages;
+}
+function labelBox(){
+  if(!labelUI){
+    const part=el('select',{ariaLabel:'قطعه برچسب'}),per=field('تعداد در هر کارتن','decimal'),count=field('چند برچسب؟','decimal'),date=field('تاریخ برچسب'),op=field('اسم کارگر (دلخواه)'),shift=el('select',{ariaLabel:'شیفت برچسب'},...['روز','شب'].map(x=>el('option',{value:x,textContent:'شیفت '+x})));
+    date.value=parseDate(isoDay());part.onchange=()=>{per.value=data.molds.find(x=>x.id===part.value)?.per||''};
+    const make=share=>{const m=data.molds.find(x=>x.id===part.value),n=num(per.value),c=num(count.value),d=parseDate(date.value);if(!m)return msg('قطعه را انتخاب کن.');if(!(n>0&&c>=1&&c<=200&&d))return msg('تعداد کارتن، تعداد برچسب (تا ۲۰۰) و تاریخ را درست بنویس.');msg('');
+      pdfOut(labelPages({part:m.name,per:n,count:Math.floor(c),d,shift:shift.value,op:op.value.trim()}),'barchasb',share)};
+    const card=fold('🏷 برچسب کارتن','ساخت برچسب',part,el('div',{className:'row'},lab('تعداد در کارتن',per),lab('چند برچسب',count)),lab('تاریخ',date),shift,op,el('small',{textContent:'روی هر برگ A4 هشت برچسب چاپ می‌شود.'}),btn('دانلود برچسب برای پرینت',()=>make(false),'p'),btn('ارسال برچسب',()=>make(true)));
+    labelUI={card,paint:()=>fill(part,moldOpts())};
+  }
+  labelUI.paint();return labelUI.card;
+}
+const SETUP=[['t1','دمای نازل'],['t2','دمای ناحیه ۲'],['t3','دمای ناحیه ۳'],['t4','دمای ناحیه ۴'],['press','فشار تزریق (bar)'],['speed','سرعت تزریق (٪)'],['charge','مقدار شارژ'],['cool','زمان خنک‌کاری (ثانیه)'],['mc','دستگاه مناسب'],['note','توضیح و نکته']];
+const setupDraft={};
+function setupPages(x){
+  const p=sheet('آلا پلاستیک - کارت تنظیم قالب',x.name+'   -   '+today());
+  [['ثانیه هر ضرب',x.sec?fa(x.sec):''],['قطعه در هر ضرب',x.cav?fa(x.cav):''],['تعداد در هر کارتن',x.per?fa(x.per):''],...SETUP.map(([k,t])=>[t,x.setup?.[k]||''])].forEach(([a,b])=>{p.g.strokeRect(700,p.y,510,90);p.g.strokeRect(30,p.y,670,90);txt(p.g,a,955,p.y+45,'bold '+FONT(34),'center',490);txt(p.g,b,365,p.y+45,FONT(38),'center',650);p.y+=90});
+  return [a5(p.c)];
+}
+function setupBox(x){
+  const d=setupDraft[x.id]??={per:x.per||'',...x.setup};
+  const input=(k,t)=>{const f=field(t);f.value=d[k]||'';f.oninput=()=>{d[k]=f.value};return lab(t,f)};
+  const id='setup-'+x.id,ph=data.photos.find(y=>y.id===id),file=el('input',{type:'file',accept:'image/*',ariaLabel:'عکس صفحه دستگاه'});file.onchange=()=>file.files[0]&&addSetupPhoto(id,file.files[0]);
+  return el('div',{className:'clipbox'},el('b',{textContent:'⚙️ کارت تنظیم قالب'}),input('per','تعداد در هر کارتن'),...SETUP.map(([k,t])=>input(k,t)),
+    btn('ذخیره کارت قالب',async()=>{const n=num(d.per||0);if(!(n>=0))return msg('تعداد کارتن را درست بنویس.');const {per,...setup}=d;document.activeElement?.blur();if(await save('molds',x.id,{...copy(x),per:n,setup}))msg('کارت قالب ذخیره شد.')},'p'),
+    lab('عکس صفحه دستگاه',file),...(ph?[el('img',{src:ph.img,alt:'تنظیم دستگاه برای '+x.name,className:'shot'})]:[]),
+    el('div',{className:'row'},btn('پرینت کارت (A5)',()=>pdfOut(setupPages(x),'ghaleb',false)),btn('ارسال کارت',()=>pdfOut(setupPages(x),'ghaleb',true))));
+}
+async function addSetupPhoto(id,file){
+  try{const b=await createImageBitmap(file),k=Math.min(1,900/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*k),height:Math.round(b.height*k)});c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+    if(await save('photos',id,{part:id,img:c.toDataURL('image/jpeg',.7)})){render();msg('عکس ذخیره شد.')}}catch(e){msg('این عکس باز نشد. عکس دیگری انتخاب کن.')}
+}
+const byName=()=>[...data.workers].sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+function attBox(){
+  if(!attUI){
+    const day=el('select',{ariaLabel:'روز حضور'}),i=field('ساعت ورود'),o=field('ساعت خروج'),list=el('ul'),off=new Set(),rest=el('input',{type:'checkbox',ariaLabel:'بقیه غایب'});i.value='7';o.value='19';
+    let month=null;
+    const paintList=()=>list.replaceChildren(...byName().map(w=>{const c=el('input',{type:'checkbox',checked:!off.has(w.id),ariaLabel:'حاضر '+w.name});c.onchange=()=>{c.checked?off.delete(w.id):off.add(w.id)};const x=attOf(w.id)?.days?.[day.value];
+      return el('li',{},el('label',{className:'chk'},c,el('span',{textContent:w.name})),el('small',{textContent:x?.s?x.s+(x.i?' '+x.i+' تا '+x.o:''):'ثبت نشده'}))}));
+    day.onchange=paintList;
+    const go=async()=>{
+      if(!ready.att)return;const d=+day.value,ws=byName(),on=ws.filter(w=>!off.has(w.id));if(!on.length)return msg('هیچ کارگری تیک ندارد.');
+      if(isNaN(hour(i.value))||isNaN(hour(o.value)))return msg('ساعت ورود و خروج را درست بنویس.');
+      for(const w of ws){const here=!off.has(w.id),old=attOf(w.id),a=old?copy(old):{worker:w.id,days:{}};a.days??={};
+        if(here)a.days[d]={...a.days[d],s:'حاضر',i:i.value,o:o.value};else if(rest.checked&&!a.days[d]?.s)a.days[d]={...a.days[d],s:'غیبت'};else continue;
+        if(!await save('att',attId(w.id),a))return}
+      paintList();msg(fa(on.length)+' نفر برای روز '+fa(d)+' حاضر ثبت شدند.')};
+    const card=fold('⚡ حضور و غیاب سریع','ثبت حضور همه',lab('روز',day),el('div',{className:'row'},lab('ورود',i),lab('خروج',o)),el('small',{textContent:'تیک کسانی را که نیامده‌اند بردار.'}),
+      btn('همه را تیک بزن',()=>{off.clear();paintList()}),btn('تیک همه را بردار',()=>{for(const w of data.workers)off.add(w.id);paintList()}),list,el('label',{className:'chk'},rest,el('span',{textContent:'کسانی که تیک ندارند «غیبت» بخورند'})),btn('✅ ثبت حاضرها',go,'p'));
+    attUI={card,paint:()=>{const days=monthDays(payMonth);fill(day,days.map(d=>[d.n,fa(d.n)+' - '+d.w]));if(month!==payMonth){month=payMonth;const t=parseDate(isoDay());day.value=t.startsWith(payMonth+'/')?+t.slice(8):1}paintList()}};
+  }
+  attUI.paint();return attUI.card;
+}
+const plan=()=>data.cfg.find(x=>x.id==='shift')?.rows||{};
+function shiftPages(){
+  const rows=byName().map(w=>({w,...plan()[w.id]})),cols=[['ردیف',90],['نام کارگر',500],['شیفت',250],['دستگاه',340]];
+  return tablePages('آلا پلاستیک - برنامه شیفت',cols,['روز','شب',undefined].flatMap(k=>rows.filter(r=>(r.s||undefined)===k)).map((r,i)=>[fa(i+1),r.w.name,r.s||'—',r.m?mname(+r.m):'—']));
+}
+function shiftBox(){
+  if(!shiftUI){
+    const list=el('ul');
+    const put=async rows=>{if(await save('cfg','shift',{rows}))paint()};
+    const paint=()=>list.replaceChildren(...byName().map(w=>{const r=plan()[w.id]||{},sh=el('select',{ariaLabel:'شیفت '+w.name},...['','روز','شب'].map(v=>el('option',{value:v,textContent:v||'شیفت —'}))),mc=el('select',{ariaLabel:'دستگاه '+w.name},el('option',{value:'',textContent:'دستگاه —'}),...[1,2,3,4,5,6,7,8].map(n=>el('option',{value:n,textContent:mname(n)})));
+      sh.value=r.s||'';mc.value=r.m||'';sh.onchange=mc.onchange=()=>put({...plan(),[w.id]:{s:sh.value,m:mc.value}});
+      return el('li',{className:'inv'},el('span',{textContent:w.name}),el('div',{className:'row'},sh,mc))}));
+    const card=fold('🔁 برنامه شیفت کارگرها','باز کردن برنامه',list,btn('جابه‌جا کردن روز و شب (هفته بعد)',()=>put(Object.fromEntries(Object.entries(plan()).map(([k,r])=>[k,{...r,s:r.s==='روز'?'شب':r.s==='شب'?'روز':''}]))),'p'),
+      btn('دانلود برنامه برای دیوار',()=>pdfOut(shiftPages(),'shift',false)),btn('ارسال برنامه',()=>pdfOut(shiftPages(),'shift',true)));
+    shiftUI={card,paint};
+  }
+  shiftUI.paint();return shiftUI.card;
+}
 function addForm(){
   $('#add').hidden=tab==='home';$('#q').hidden=tab==='home';
   if(tab==='home')return;
@@ -1061,6 +1264,7 @@ function card(x){
   if(!isI){const sec=field('ثانیه هر ضرب','decimal'),cav=field('قطعه در هر ضرب','decimal');sec.value=x.sec||'';cav.value=x.cav||'';
     box.append(el('div',{className:'row'},el('label',{},el('small',{textContent:'ثانیه هر ضرب'}),sec),el('label',{},el('small',{textContent:'قطعه در هر ضرب'}),cav)),
       btn('ذخیره ثانیه',async()=>{const t=num(sec.value),k=num(cav.value||0);if(!(t>0&&k>=0))return msg('ثانیه را درست بنویس.');document.activeElement?.blur();if(await save('molds',x.id,{...copy(x),sec:t,cav:k}))msg('ذخیره شد.')}))}
+  if(!isI)box.append(setupBox(x));
   box.append(q,note,el('div',{className:'row'},...(isI?[btn('ثبت ورود',()=>act(1),'p'),btn('ثبت خروج',()=>act(-1))]:[btn('ثبت ضرب',()=>act(1),'p'),
     btn('سرویس شد',()=>{const b=copy(x);b.base=0;b.log=[];b.served=today();save(tab,x.id,b)})])));
   if(x.served)box.append(el('small',{textContent:'آخرین سرویس: '+x.served}));
@@ -1083,16 +1287,16 @@ function render(){
   const q=$('#q').value.trim(),rank={bad:0,warn:1,ok:2};
   const shown=all.filter(x=>x.name.includes(q)).sort((a,b)=>rank[level(a)[0]]-rank[level(b)[0]]);
   if(shown.length&&document.activeElement?.closest('#list')&&document.activeElement.tagName==='INPUT')return;
-  $('#list').replaceChildren(...(tab==='molds'&&all.length?[printCard(all)]:[]),...(shown.length?shown.map(card):[el('div',{className:'card',textContent:all.length?'چیزی با این نام پیدا نشد.':tab==='items'?'هنوز کالایی ثبت نشده. از فرم بالا اولین کارتن یا ماده را اضافه کن.':'هنوز قالبی ثبت نشده. از فرم بالا اولین قالب را اضافه کن.'})]));
+  $('#list').replaceChildren(...(tab==='items'?[invBox()]:[]),...(tab==='molds'&&all.length?[printCard(all)]:[]),...(shown.length?shown.map(card):[el('div',{className:'card',textContent:all.length?'چیزی با این نام پیدا نشد.':tab==='items'?'هنوز کالایی ثبت نشده. از فرم بالا اولین کارتن یا ماده را اضافه کن.':'هنوز قالبی ثبت نشده. از فرم بالا اولین قالب را اضافه کن.'})]));
 }
 function show(t){tab=t;sel=null;open=null;msg('');$('#t1').ariaPressed=t==='items';$('#t2').ariaPressed=t==='molds';$('#t0').ariaPressed=t==='home';$('#t3').ariaPressed=t==='prod';$('#t4').ariaPressed=t==='orders';$('#t5').ariaPressed=t==='costs';$('#t6').ariaPressed=t==='pay';payOpen=null;payBuilt=null;$('#sum').textContent='';$('#q').hidden=false;$('#q').value=t==='prod'?isoDay().split('/').slice(0,2).map((v,i)=>i?v.padStart(2,'0'):v).join('/'):'';$('#q').placeholder=t==='prod'?'ماه گزارش، مثل 1405/10':'جستجوی نام';$('#list').replaceChildren(el('div',{className:'card',textContent:'در حال خواندن اطلاعات…'}));addForm();const L=$('#list');L.classList.add('enter');render();setTimeout(()=>L.classList.remove('enter'),800);scrollTo(0,0)}
 $('#t0').onclick=()=>show('home');$('#t3').onclick=()=>show('prod');$('#t4').onclick=()=>show('orders');$('#t5').onclick=()=>show('costs');$('#t6').onclick=()=>show('pay');$('#t1').onclick=()=>show('items');$('#t2').onclick=()=>show('molds');$('#q').oninput=render;
 addForm();
 setInterval(()=>{if(tab==='home')render()},30000);
-for(const c of ['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes']){
+for(const c of ['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes','inv']){
   const timer=setTimeout(()=>msg('هنوز به اطلاعات وصل نشده‌ام. اینترنت را بررسی کن.'),10000);
   db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);msg('')}data[c]=s.docs.map(d=>({id:d.id,...d.data()}));ready[c]=true;
-    if(c==='molds'&&tab==='prod')moldOptions();if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(c==='notes'&&tab==='home')render();if(tab==='pay'&&['workers','att','cfg'].includes(c))render();if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
+    if(c==='molds'&&tab==='prod'){moldOptions();render()}if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(c==='notes'&&tab==='home')render();if(c==='inv'&&tab==='items')render();if(tab==='pay'&&['workers','att','cfg'].includes(c))render();if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
 }
 })();
 </script>
