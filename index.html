@@ -104,6 +104,45 @@ th.ok,td.ok{color:#4fd98b}th.bad,td.bad{color:#ff7a70}
 .im .flash{opacity:0;transform-origin:156px 96px}.run .flash{animation:flash var(--cyc) ease-out var(--off) infinite}@keyframes flash{0%,11%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(.5)}20%,100%{opacity:0;transform:scale(1.5)}}
 li.inv{flex-direction:column;align-items:stretch;gap:6px}li.inv small{display:block}
 .chk{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:40px}.chk input{width:24px;height:24px;flex:none}.shot{max-width:100%;border-radius:12px}
+.nav{grid-template-columns:repeat(8,1fr)}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.chips button{width:100%;padding:4px 0;font-size:11px;line-height:1.4}.chips b{display:block;font-size:18px;color:var(--acc)}
+.job{border-inline-start:6px solid var(--line);padding-inline-start:10px;border-top:1px solid var(--line);padding-block:6px}.job.ok{border-inline-start-color:var(--ok)}.job.warn{border-inline-start-color:var(--warn)}.job.bad{border-inline-start-color:var(--bad)}.job>*{color:var(--fg)}.job small{color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.looks{display:grid;gap:6px}.looks button{width:100%;display:flex;align-items:center;gap:10px;text-align:right}.looks i{width:44px;height:26px;border-radius:6px;flex:none;border:1px solid #8886}.looks [aria-pressed=true]{outline:3px solid var(--acc)}
+/* ۱ کارگاه شبانه */
+:root[data-look="1"]{--bg:#07070f;--card:#11111f;--line:#2b2750;--acc:#39f3ff;--on:#02151a;--orange:#ff4fd8}
+:root[data-look="1"] body{background:radial-gradient(90% 40% at 20% 0,#2a0f4a,transparent),radial-gradient(70% 40% at 100% 20%,#06313f,transparent),var(--bg)}
+:root[data-look="1"] .card{background:#11111fee;border-color:#39f3ff66;box-shadow:0 0 14px #39f3ff33,0 0 30px #ff4fd81f}
+:root[data-look="1"] :is(h1,.num,.big,.stat b){text-shadow:0 0 10px #39f3ff99}
+/* ۲ روشن و ساده */
+:root[data-look="2"]{--bg:#f2f4f7;--card:#fff;--fg:#10181f;--mute:#4d5b69;--line:#cfd7df;--acc:#0a6f66;--on:#fff;--bad:#b3261e;--warn:#8a5300;--ok:#146c3a;--orange:#b94f10;color-scheme:light}
+:root[data-look="2"] body{background:var(--bg);font-size:16px}
+:root[data-look="2"] :is(.card,.sheet){background:#fff;box-shadow:0 2px 8px #0001}
+:root[data-look="2"] .nav{background:#fff;border-color:var(--line)}
+:root[data-look="2"] :is(.hero,.champ){--fg:#eaf0f5;--mute:#b4c2cf;--line:#33424f;--acc:#35d0ba;--on:#04241f;--bad:#ff7b72;--warn:#ffb454;--ok:#4fd98b;--card:#161e27;color:var(--fg);color-scheme:dark;background:#12262c}
+:root[data-look="2"] #msg{background:#10181f}
+:root[data-look="2"] .brand h1{background:none;color:var(--fg)}
+:root[data-look="2"] .stat{background:#0b111866}
+:root[data-look="2"] .phases span{background:#e3e8ee}
+:root[data-look="2"] :is(th.ok,td.ok){color:var(--ok)}:root[data-look="2"] :is(th.bad,td.bad){color:var(--bad)}
+/* ۳ اتاق کنترل */
+:root[data-look="3"]{--bg:#05080a;--card:#0b1210;--line:#1f3d31;--acc:#2dff8f;--on:#012412;--ok:#2dff8f;--bad:#ff4d4d;--warn:#ffc233;--orange:#ffc233}
+:root[data-look="3"] body{background:repeating-linear-gradient(0deg,#2dff8f08 0 1px,transparent 1px 26px),repeating-linear-gradient(90deg,#2dff8f08 0 1px,transparent 1px 26px),var(--bg)}
+:root[data-look="3"] .card{border-radius:4px;background:#0b1210;border-color:#27533f;border-top:3px solid #2dff8f;box-shadow:inset 0 0 24px #000}
+:root[data-look="3"] :is(button,input,select,.stat){border-radius:3px}
+:root[data-look="3"] :is(.num,.big,.stat b){font-family:ui-monospace,Vazirmatn,monospace;color:var(--acc);text-shadow:0 0 8px #2dff8f88}
+:root[data-look="3"] :is(.num.bad){color:var(--bad)}:root[data-look="3"] :is(.num.warn){color:var(--warn)}
+/* ۴ طلایی مدیریتی */
+:root[data-look="4"]{--bg:#0a1230;--card:#121c42;--fg:#f6f1e1;--mute:#b9b49c;--line:#3a3f66;--acc:#e8b84a;--on:#211703;--orange:#e8b84a}
+:root[data-look="4"] body{background:radial-gradient(90% 40% at 50% 0,#26336e,transparent),var(--bg)}
+:root[data-look="4"] .card{background:linear-gradient(160deg,#16224f,#0f1838);border-color:#e8b84a77;border-radius:16px}
+:root[data-look="4"] .nav{background:#0b1334f5}
+:root[data-look="4"] :is(h1,.card>b){color:#f3cf74}
+/* ۵ رنگ هر بخش */
+:root[data-look="5"][data-tab=home]{--acc:#35d0ba}:root[data-look="5"][data-tab=prod]{--acc:#4da8ff}:root[data-look="5"][data-tab=items]{--acc:#ff9a3d}:root[data-look="5"][data-tab=molds]{--acc:#c58bff}:root[data-look="5"][data-tab=orders]{--acc:#ff6f91}:root[data-look="5"][data-tab=costs]{--acc:#ffd23f}:root[data-look="5"][data-tab=pay]{--acc:#57e06b}:root[data-look="5"][data-tab=boss]{--acc:#ff7a59}
+:root[data-look="5"] .card{border-top:4px solid var(--acc)}
+:root[data-look="5"] body{background:linear-gradient(color-mix(in srgb,var(--acc) 22%,var(--bg)),var(--bg) 320px) fixed}
+:root[data-look="5"] .nav button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 </style>
 </head>
 <body>
@@ -124,8 +163,8 @@ window.restore=async input=>{const m=document.getElementById('bmsg');try{const s
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 <main>
-<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۲۱</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
-<nav class="nav"><button id="t0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>خانه</span></button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h4v16zM7 17h2M13 17h2"/></svg><span>تولید</span></button><button id="t1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>انبار</span></button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-5 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>قالب</span></button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h6"/></svg><span>سفارش</span></button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>قیمت</span></button><button id="t6" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01"/></svg><span>حقوق</span></button></nav>
+<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۲۲</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
+<nav class="nav"><button id="t0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>خانه</span></button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h4v16zM7 17h2M13 17h2"/></svg><span>تولید</span></button><button id="t1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>انبار</span></button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-5 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>قالب</span></button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h6"/></svg><span>سفارش</span></button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>قیمت</span></button><button id="t6" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01"/></svg><span>حقوق</span></button><button id="t7" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/></svg><span>مدیریت</span></button></nav>
 <div id="msg" role="status"></div>
 <div id="sum"></div>
 <input id="q" type="search" placeholder="جستجوی نام" aria-label="جستجوی نام">
@@ -1191,8 +1230,8 @@ function shiftBox(){
   shiftUI.paint();return shiftUI.card;
 }
 function addForm(){
-  $('#add').hidden=tab==='home';$('#q').hidden=tab==='home';
-  if(tab==='home')return;
+  $('#add').hidden=$('#q').hidden=tab==='home'||tab==='boss';
+  if(tab==='home'||tab==='boss')return;
   if(tab==='prod')return prodForm();
   if(tab==='orders')return orderForm();
   if(tab==='costs')return costForm();
@@ -1217,6 +1256,131 @@ function level(x){
   if(tab==='items'){const s=stock(x);return s<0?['bad','منفی است']:s<=x.min&&x.min>0?['bad','رو به اتمام']:['ok','کافی']}
   if(!(x.every>0))return ['ok',''];const r=stock(x)/x.every;return r>=1?['bad','وقت سرویس است']:r>=.9?['warn','نزدیک سرویس']:['ok','سالم']
 }
+/* مدیریت: برنامهٔ ماه */
+const LOOKS=[['1','کارگاه شبانه','linear-gradient(135deg,#07070f 40%,#39f3ff,#ff4fd8)'],['2','روشن و ساده','linear-gradient(135deg,#fff 55%,#0a6f66)'],['3','اتاق کنترل','linear-gradient(135deg,#05080a 55%,#2dff8f)'],['4','طلایی مدیریتی','linear-gradient(135deg,#0a1230 55%,#e8b84a)'],['5','رنگ هر بخش','linear-gradient(90deg,#4da8ff,#57e06b,#ff9a3d,#ff6f91)']];
+let look='3';try{look=localStorage.getItem('kargah-look')||'3'}catch(e){}
+function setLook(v){look=v;document.documentElement.dataset.look=v;try{localStorage.setItem('kargah-look',v)}catch(e){}document.querySelector('meta[name=theme-color]')?.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())}
+let planMonth=isoDay().split('/').slice(0,2).map((v,i)=>i?v.padStart(2,'0'):v).join('/'),bossUI=null;
+const planCfg=()=>({h:11.5,m:8,fri:false,box:'',...data.cfg.find(x=>x.id==='plan')});
+const hrs=h=>fa(Math.round(h*10)/10)+' ساعت';
+function planCalc(){
+  const C=planCfg(),today_=parseDate(isoDay()),start=planMonth+'/01',now=today_.slice(0,7),hol=data.cfg.find(x=>x.id==='hol-'+planMonth.replace('/','-'))?.days??(planMonth==='1405/10'?[2,16]:[]);
+  const work=monthDays(planMonth).map(d=>({...d,d:planMonth+'/'+String(d.n).padStart(2,'0')})).filter(d=>d.d>=today_&&!hol.includes(d.n)&&(C.fri||d.w!=='جمعه'));
+  const sentIn=o=>o.log.filter(l=>l.d.startsWith(planMonth)).reduce((t,l)=>t+l.q,0);
+  const list=data.orders.filter(o=>o.due.startsWith(planMonth)||(planMonth===now&&o.due<start&&sent(o)<o.qty)).sort((a,b)=>a.due.localeCompare(b.due));
+  const pool={};
+  const jobs=list.map(o=>{
+    const m=moldOf(o.item,o.mold),key=m?.name||o.item,per=m?.per||0,rest=Math.max(0,o.qty-sent(o));
+    if(!(key in pool)){const st=data.items.find(x=>x.unit==='کارتن'&&x.name===key);
+      const made=data.prod.flatMap(d=>d.rows).filter(r=>r.d.startsWith(planMonth)&&r.part===key).reduce((t,r)=>t+Math.max(0,r.act*r.cav-(r.scrap||0)),0);
+      const out=data.orders.filter(x=>(moldOf(x.item,x.mold)?.name||x.item)===key).reduce((t,x)=>t+sentIn(x),0);
+      pool[key]=Math.max(0,st?stock(st):per?Math.floor(made/per)-out:0)}
+    const ready=Math.min(rest,pool[key]);pool[key]-=ready;
+    const left=rest-ready,ok=per>0&&m?.sec>0&&m?.cav>0,pieces=left*per,shots=ok?Math.ceil(pieces/m.cav):0;
+    return {o,m,key,per,ready,left,ok,pieces,shots,h:ok?shots*m.sec/3600:0,days:work.filter(d=>d.d<=o.due).length};
+  });
+  // تقسیم روی دستگاه‌ها: هر قالب فقط روی یک دستگاه، زودترین تحویل اول
+  const mac=Array.from({length:C.m},(_,i)=>({i:i+1,h:0,jobs:[]})),groups=new Map();
+  for(const j of jobs)if(j.ok&&j.left>0){if(!groups.has(j.key))groups.set(j.key,[]);groups.get(j.key).push(j)}
+  const gl=[...groups.values()].sort((a,b)=>(a[0].m.machine?0:1)-(b[0].m.machine?0:1)||a[0].o.due.localeCompare(b[0].o.due));
+  for(const g of gl){const pin=g[0].m.machine,t=mac[pin-1]||mac.reduce((a,b)=>b.h<a.h?b:a);
+    for(const j of g){j.mac=t.i;const from=t.h;t.h+=j.h;t.jobs.push(j);j.cum=t.h;
+      const at=h=>Math.max(0,Math.ceil(h/C.h-1e-9)-1);j.from=work[at(from+.001)];j.end=work[at(t.h)];
+      j.extra=Math.max(0,j.cum-j.days*C.h);j.perDay=j.days?Math.ceil(j.left/j.days):j.left}}
+  for(const j of jobs){
+    if(j.o.qty<=sent(j.o)){j.c='ok';j.s='تحویل کامل'}
+    else if(!j.left){j.c='ok';j.s='آماده است، ارسال کن'}
+    else if(!j.ok){j.c='warn';j.s='مشخصات قالب ناقص است'}
+    else if(!j.days){j.c='bad';j.s=j.o.due<today_?'از موعد گذشته':'تا تحویل روز کاری نمانده'}
+    else if(j.extra>.01){j.c='bad';j.s='نمی‌رسیم: '+hrs(j.extra)+' کم داریم (حدود '+fa(Math.ceil(j.extra/C.h))+' شیفت اضافه)'}
+    else if(j.days*C.h-j.cum<C.h){j.c='warn';j.s='می‌رسیم، ولی لب مرز'}
+    else {j.c='ok';j.s='می‌رسیم، '+fa(Math.floor((j.days*C.h-j.cum)/C.h))+' روز جلوتر'}
+  }
+  const gOf=m=>m?.g||data.prod.flatMap(d=>d.rows).filter(r=>r.part===m?.name&&r.g).pop()?.g||0;
+  let kg=0,noG=new Set();for(const j of jobs)if(j.pieces){const g=gOf(j.m);g?kg+=j.pieces*g/1000:noG.add(j.key)}
+  const have=data.items.filter(x=>x.unit==='کیلو').reduce((t,x)=>t+Math.max(0,stock(x)),0);
+  const need=jobs.reduce((t,j)=>t+j.left,0),boxItem=data.items.find(x=>x.id===C.box),boxHave=boxItem?Math.max(0,stock(boxItem)):null;
+  return {C,work,jobs,mac,kg,have,noG:[...noG],need,boxHave,today_,hol};
+}
+const jobName=j=>j.key+(j.o.cust?' · '+j.o.cust:'');
+const dayNo=d=>d?fa(+d.d.slice(8))+' '+d.w:'بعد از آخر ماه';
+function planPages(){
+  const P=planCalc(),title='آلا پلاستیک - برنامهٔ '+monthName(planMonth);
+  const cols=[['دستگاه',150],['قطعه و مشتری',330],['کارتن مانده',120],['روزی',90],['شروع',90],['پایان',100],['تحویل',140],['وضعیت',160]];
+  const rows=[...P.jobs].filter(j=>j.o.qty>sent(j.o)).sort((a,b)=>(a.mac||99)-(b.mac||99)||(a.cum||0)-(b.cum||0)).map(j=>[j.mac?mname(j.mac):'—',jobName(j),fa(j.left),j.mac?fa(j.perDay):'—',j.from?fa(+j.from.d.slice(8)):'—',j.mac?(j.end?fa(+j.end.d.slice(8)):'ماه بعد'):'—',j.o.due,!j.left?'آماده':j.c==='ok'?'✓ می‌رسیم':j.c==='warn'?(j.ok?'لب مرز':'ناقص'):'✗ عقب']);
+  const pages=tablePages(title,cols,rows);
+  const p=sheet(title,'مواد، کارتن و ساعت دستگاه‌ها'),two=[['مورد',600],['مقدار',580]],line=(a,b)=>{if(p.y>1650){pages.push(toPage(p));Object.assign(p,sheet(title,'ادامه'))}tableRow(p,two,[a,b])};
+  tableRow(p,two,['مورد','مقدار'],true);
+  line('مواد لازم',fa(Math.ceil(P.kg))+' کیلو');line('مواد موجود در انبار',fa(Math.round(P.have))+' کیلو');line('کمبود مواد',P.kg>P.have?fa(Math.ceil(P.kg-P.have))+' کیلو':'ندارد');
+  line('کارتن خالی لازم',fa(P.need)+' عدد');if(P.boxHave!=null)line('کمبود کارتن خالی',P.need>P.boxHave?fa(P.need-P.boxHave)+' عدد':'ندارد');
+  for(const m of P.mac)if(m.h)line(mname(m.i),hrs(m.h)+' · '+fa(Math.ceil(m.h/P.C.h))+' روز');
+  p.g.font=FONT(26);p.g.fillText('امضای مدیر: ....................        امضای صاحب کار: ....................',620,Math.min(p.y+110,1700));
+  pages.push(toPage(p));return pages;
+}
+function bossForm(){
+  const part=el('select',{ariaLabel:'قطعه'}),nm=field('نام قطعهٔ جدید'),cust=field('نام مشتری (اختیاری)'),qty=field('تعداد کارتن','decimal'),day=field('روز تحویل، مثل 25','decimal'),sec=field('ثانیه','decimal'),cav=field('قطعه در ضرب','decimal'),per=field('تعداد در کارتن','decimal'),g=field('وزن قطعه (گرم)','decimal'),pin=el('select',{ariaLabel:'دستگاه'});
+  const lbl=(t,e)=>lab(t,e),newBox=lbl('نام قطعهٔ جدید',nm);
+  part.onchange=()=>{const m=data.molds.find(x=>x.id===part.value);newBox.hidden=part.value!=='+';sec.value=m?.sec||'';cav.value=m?.cav||'';per.value=m?.per||'';g.value=m?.g||'';pin.value=m?.machine||''};
+  const form=el('form',{className:'clipbox'},lbl('قطعه (قالب)',part),newBox,el('div',{className:'two'},lbl('ثانیه هر ضرب',sec),lbl('قطعه در هر ضرب',cav),lbl('تعداد در کارتن',per),lbl('وزن قطعه (گرم)',g),lbl('کارتن سفارش',qty),lbl('روز تحویل در ماه',day)),lbl('دستگاه',pin),lbl('مشتری',cust),el('button',{className:'p',textContent:'➕ ثبت سفارش ماه'}));
+  form.onsubmit=async e=>{e.preventDefault();
+    const m=data.molds.find(x=>x.id===part.value),name=part.value==='+'?nm.value.trim():m?.name;
+    if(!name)return msg('قطعه را انتخاب کن.');
+    const v={sec:num(sec.value),cav:num(cav.value),per:num(per.value),g:num(g.value||0),machine:+pin.value||0};
+    if(!(v.sec>0&&v.cav>0&&v.per>0&&v.g>=0))return msg('ثانیه، قطعه در ضرب و تعداد در کارتن را بنویس.');
+    const q=num(qty.value),d=parseDate(planMonth+'/'+latin(day.value));
+    if(!(q>0))return msg('تعداد کارتن را بنویس.');
+    if(!d||+d.slice(8)>monthDays(planMonth).length)return msg('روز تحویل را درست بنویس، مثلاً 25.');
+    const id=m?.id||'m'+Date.now().toString(36);document.activeElement?.blur();
+    if(!await save('molds',id,m?{...copy(m),...v}:{name,every:0,base:0,log:[],served:'',...v}))return;
+    if(!await save('orders',null,{cust:cust.value.trim()||'سفارش ماه',item:name,mold:id,qty:q,due:d,log:[]}))return;
+    qty.value=day.value=cust.value='';part.value='';part.onchange();msg('سفارش ثبت شد.')};
+  const paint=()=>{fill(part,[...moldOpts(),['+','➕ قطعهٔ جدید']]);fill(pin,[['','خودکار (خلوت‌ترین)'],...Array.from({length:planCfg().m},(_,i)=>[String(i+1),mname(i+1)])]);newBox.hidden=part.value!=='+'};
+  return {form,paint};
+}
+function renderBoss(){
+  const L=$('#list');$('#sum').textContent='';
+  if(bossUI&&L.contains(bossUI.root)&&bossUI.month===planMonth){bossUI.paint();return}
+  const F=bossForm(),out=el('div',{className:'clipbox'}),setBox=el('div',{className:'clipbox'});
+  const sec=(n,t,...k)=>el('div',{className:'card',id:'boss'+n},el('b',{textContent:n+'. '+t}),...k);
+  const chips=el('div',{className:'card'},el('b',{textContent:'👔 مدیریت تولید'}),el('div',{className:'chips'},...['ثبت سفارش','دستگاه‌ها','سهم روز','رسیدن','مواد'].map((t,i)=>{const b=el('button',{type:'button',onclick:()=>document.getElementById('boss'+fa(i+1)).scrollIntoView({behavior:'smooth'})},el('b',{textContent:fa(i+1)}),t);return b})));
+  const s1=sec(fa(1),'ثبت سفارش ماه',F.form),parts=[2,3,4,5].map(i=>el('div',{className:'clipbox'}));
+  const wrap=(n,t,body)=>sec(fa(n),t,body);
+  const H=field('ساعت کار هر دستگاه در روز','decimal'),M=field('تعداد دستگاه','decimal'),fri=el('input',{type:'checkbox'});
+  const set=async b=>{await save('cfg','plan',{...planCfg(),...b})};
+  H.onchange=()=>{const v=num(H.value);v>0&&v<=24?set({h:v}):msg('ساعت باید بین ۱ تا ۲۴ باشد.')};
+  M.onchange=()=>{const v=num(M.value);v>=1&&v<=30&&v%1===0?set({m:v}):msg('تعداد دستگاه را درست بنویس.')};
+  fri.onchange=()=>set({fri:fri.checked});
+  setBox.append(el('div',{className:'two'},lab('ساعت کار هر دستگاه در روز',H),lab('تعداد دستگاه',M)),el('label',{className:'chk'},fri,el('span',{textContent:'جمعه هم کار می‌کنیم'})));
+  const looks=el('div',{className:'looks'},...LOOKS.map(([v,t,bg])=>{const i=el('i');i.style.background=bg;const b=el('button',{type:'button',ariaPressed:String(look===v),onclick:()=>{setLook(v);[...looks.children].forEach(x=>x.ariaPressed=String(x===b))}},i,el('span',{textContent:fa(+v)+'. '+t}));return b}));
+  const root=el('div',{className:'clipbox'},monthCard(planMonth,m=>{planMonth=m;msg('');bossUI=null;document.activeElement?.blur();renderBoss()}),chips,s1,out,
+    el('div',{className:'card'},el('b',{textContent:'🖨 برگهٔ برنامهٔ ماه (A4)'}),el('small',{textContent:'برای دیوار کارگاه و برای صاحب کار.'}),btn('📤 ارسال به صاحب کار',()=>pdfOut(planPages(),'barname-mah',true),'p'),btn('دانلود برای پرینت',()=>pdfOut(planPages(),'barname-mah',false))),
+    el('div',{className:'card'},el('b',{textContent:'⚙️ تنظیم برنامه'}),setBox),
+    el('div',{className:'card'},el('b',{textContent:'🎨 فضای برنامه'}),looks));
+  const paint=()=>{
+    F.paint();const P=planCalc(),C=P.C;
+    if(document.activeElement!==H)H.value=C.h;if(document.activeElement!==M)M.value=C.m;fri.checked=C.fri;
+    if(out.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')document.activeElement.blur();
+    const none=()=>el('small',{textContent:'هنوز سفارشی برای این ماه ثبت نشده.'});
+    const count=c=>P.jobs.filter(j=>j.c===c).length;
+    const orders=el('ul',{},...P.jobs.map(j=>{const del=askDel('p'+j.o.id,'حذف',()=>save('orders',j.o.id,null));return el('li',{},el('span',{},jobName(j),el('small',{textContent:fa(j.o.qty)+' کارتن · تحویل '+j.o.due+' · آماده '+fa(j.ready)+' · ارسال '+fa(sent(j.o))})),del)}));
+    const machines=P.mac.filter(m=>m.h).map(m=>el('div',{className:'job'},el('b',{textContent:mname(m.i)+' · '+hrs(m.h)}),...m.jobs.map(j=>el('small',{textContent:j.key+' · '+fa(j.left)+' کارتن · '+fa(j.shots)+' ضرب · از '+dayNo(j.from)+' تا '+dayNo(j.end)}))));
+    const day=P.work[0],todays=P.mac.filter(m=>m.h).map(m=>{let free=C.h;const a=[];for(const j of m.jobs){if(free<=0)break;const use=Math.min(free,j.h);free-=use;a.push(el('li',{},el('span',{textContent:mname(m.i)+' · '+j.key}),el('b',{textContent:fa(Math.ceil(j.left*use/j.h))+' کارتن · '+fa(Math.ceil(j.shots*use/j.h))+' ضرب'})))}return a}).flat();
+    const share=P.jobs.filter(j=>j.left&&j.ok&&j.days).map(j=>el('li',{},el('span',{},jobName(j),el('small',{textContent:fa(j.left)+' کارتن در '+fa(j.days)+' روز کاری'})),el('b',{textContent:'روزی '+fa(j.perDay)+' کارتن'})));
+    const lights=P.jobs.map(j=>el('div',{className:'job '+j.c},el('b',{textContent:(j.c==='ok'?'🟢 ':j.c==='warn'?'🟡 ':'🔴 ')+jobName(j)}),el('small',{textContent:j.s})));
+    const late=Math.max(0,...P.mac.map(m=>Math.max(0,...m.jobs.map(j=>j.days?j.cum/j.days:0))));
+    const short=(need,have,u)=>need>have?el('div',{className:'bad',textContent:'کم داریم: '+fa(Math.ceil(need-have))+' '+u}):el('div',{className:'ok',textContent:'کافی است'});
+    const boxSel=el('select',{ariaLabel:'کالای کارتن خالی'});fill(boxSel,[['','انتخاب نشده'],...data.items.filter(x=>x.unit==='کارتن').map(x=>[x.id,x.name+' ('+fa(stock(x))+')'])]);boxSel.value=C.box;boxSel.onchange=()=>set({box:boxSel.value});
+    out.replaceChildren(
+      ...(P.jobs.length?[el('div',{className:'card'},el('b',{textContent:'سفارش‌های '+monthName(planMonth)}),orders)]:[]),
+      wrap(2,'تقسیم روی دستگاه‌ها',el('div',{},...(machines.length?machines:[none()]))),
+      wrap(3,'سهم هر روز',el('div',{className:'clipbox'},...(share.length?[el('ul',{},...share),el('b',{textContent:'📌 کار روز '+dayNo(day)}),el('ul',{},...todays)]:[none()]),el('small',{textContent:fa(P.work.length)+' روز کاری مانده'+(C.fri?'':' (بدون جمعه)')+'.'}))),
+      wrap(4,'می‌رسیم یا نه؟',el('div',{className:'clipbox'},...(lights.length?[el('div',{textContent:'🟢 '+fa(count('ok'))+'   🟡 '+fa(count('warn'))+'   🔴 '+fa(count('bad'))}),...lights,...(late>C.h+.01?[el('div',{className:'warn',textContent:late<=24?'پیشنهاد: شلوغ‌ترین دستگاه روزی '+hrs(late)+' کار کند.':'حتی با ۲۴ ساعت هم نمی‌رسیم؛ تاریخ تحویل یا تعداد را عوض کن.'})]:[])]:[none()]))),
+      wrap(5,'مواد و کارتن لازم',el('div',{className:'clipbox'},el('ul',{},el('li',{},el('span',{textContent:'مواد لازم'}),el('b',{textContent:fa(Math.ceil(P.kg))+' کیلو'})),el('li',{},el('span',{textContent:'مواد در انبار'}),el('b',{textContent:fa(Math.round(P.have))+' کیلو'}))),short(P.kg,P.have,'کیلو مواد'),...(P.noG.length?[el('small',{className:'warn',textContent:'وزن قطعه ثبت نشده: '+P.noG.join('، ')})]:[]),
+        el('ul',{},el('li',{},el('span',{textContent:'کارتن خالی لازم'}),el('b',{textContent:fa(P.need)+' عدد'}))),lab('کارتن خالی در انبار کدام است؟',boxSel),...(P.boxHave!=null?[short(P.need,P.boxHave,'کارتن خالی')]:[el('small',{textContent:'در «انبار» کالایی مثل «کارتن خالی» بساز و اینجا انتخابش کن.'})]))));
+  };
+  bossUI={root,paint,month:planMonth};L.replaceChildren(root);paint();
+}
+setLook(look);document.documentElement.dataset.tab='home';
 function makePdf(pages){
   const enc=new TextEncoder(),parts=[],off=[];let len=0;
   const add=v=>{const u=typeof v==='string'?enc.encode(v):v;parts.push(u);len+=u.length};
@@ -1274,6 +1438,7 @@ function card(x){
   return box;
 }
 function render(){
+  if(tab==='boss')return renderBoss();
   if(tab==='pay')return renderPay();
   if(!ready[tab==='home'?'live':tab])return;
   if(tab==='home')return renderHome();
@@ -1289,14 +1454,14 @@ function render(){
   if(shown.length&&document.activeElement?.closest('#list')&&document.activeElement.tagName==='INPUT')return;
   $('#list').replaceChildren(...(tab==='items'?[invBox()]:[]),...(tab==='molds'&&all.length?[printCard(all)]:[]),...(shown.length?shown.map(card):[el('div',{className:'card',textContent:all.length?'چیزی با این نام پیدا نشد.':tab==='items'?'هنوز کالایی ثبت نشده. از فرم بالا اولین کارتن یا ماده را اضافه کن.':'هنوز قالبی ثبت نشده. از فرم بالا اولین قالب را اضافه کن.'})]));
 }
-function show(t){tab=t;sel=null;open=null;msg('');$('#t1').ariaPressed=t==='items';$('#t2').ariaPressed=t==='molds';$('#t0').ariaPressed=t==='home';$('#t3').ariaPressed=t==='prod';$('#t4').ariaPressed=t==='orders';$('#t5').ariaPressed=t==='costs';$('#t6').ariaPressed=t==='pay';payOpen=null;payBuilt=null;$('#sum').textContent='';$('#q').hidden=false;$('#q').value=t==='prod'?isoDay().split('/').slice(0,2).map((v,i)=>i?v.padStart(2,'0'):v).join('/'):'';$('#q').placeholder=t==='prod'?'ماه گزارش، مثل 1405/10':'جستجوی نام';$('#list').replaceChildren(el('div',{className:'card',textContent:'در حال خواندن اطلاعات…'}));addForm();const L=$('#list');L.classList.add('enter');render();setTimeout(()=>L.classList.remove('enter'),800);scrollTo(0,0)}
-$('#t0').onclick=()=>show('home');$('#t3').onclick=()=>show('prod');$('#t4').onclick=()=>show('orders');$('#t5').onclick=()=>show('costs');$('#t6').onclick=()=>show('pay');$('#t1').onclick=()=>show('items');$('#t2').onclick=()=>show('molds');$('#q').oninput=render;
+function show(t){tab=t;sel=null;open=null;msg('');$('#t1').ariaPressed=t==='items';$('#t2').ariaPressed=t==='molds';$('#t0').ariaPressed=t==='home';$('#t3').ariaPressed=t==='prod';$('#t4').ariaPressed=t==='orders';$('#t5').ariaPressed=t==='costs';$('#t6').ariaPressed=t==='pay';$('#t7').ariaPressed=t==='boss';document.documentElement.dataset.tab=t;payOpen=null;payBuilt=null;$('#sum').textContent='';$('#q').hidden=false;$('#q').value=t==='prod'?isoDay().split('/').slice(0,2).map((v,i)=>i?v.padStart(2,'0'):v).join('/'):'';$('#q').placeholder=t==='prod'?'ماه گزارش، مثل 1405/10':'جستجوی نام';$('#list').replaceChildren(el('div',{className:'card',textContent:'در حال خواندن اطلاعات…'}));addForm();$('#q').hidden=t==='home'||t==='boss';const L=$('#list');L.classList.add('enter');render();setTimeout(()=>L.classList.remove('enter'),800);scrollTo(0,0)}
+$('#t0').onclick=()=>show('home');$('#t3').onclick=()=>show('prod');$('#t4').onclick=()=>show('orders');$('#t5').onclick=()=>show('costs');$('#t6').onclick=()=>show('pay');$('#t7').onclick=()=>show('boss');$('#t1').onclick=()=>show('items');$('#t2').onclick=()=>show('molds');$('#q').oninput=render;
 addForm();
 setInterval(()=>{if(tab==='home')render()},30000);
 for(const c of ['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes','inv']){
   const timer=setTimeout(()=>msg('هنوز به اطلاعات وصل نشده‌ام. اینترنت را بررسی کن.'),10000);
   db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);msg('')}data[c]=s.docs.map(d=>({id:d.id,...d.data()}));ready[c]=true;
-    if(c==='molds'&&tab==='prod'){moldOptions();render()}if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(c==='notes'&&tab==='home')render();if(c==='inv'&&tab==='items')render();if(tab==='pay'&&['workers','att','cfg'].includes(c))render();if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
+    if(c==='molds'&&tab==='prod'){moldOptions();render()}if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(c==='notes'&&tab==='home')render();if(c==='inv'&&tab==='items')render();if(tab==='boss'&&['orders','molds','prod','cfg','items'].includes(c))render();if(tab==='pay'&&['workers','att','cfg'].includes(c))render();if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
 }
 })();
 </script>
