@@ -143,12 +143,14 @@ li.inv{flex-direction:column;align-items:stretch;gap:6px}li.inv small{display:bl
 :root[data-look="5"] .card{border-top:4px solid var(--acc)}
 :root[data-look="5"] body{background:linear-gradient(color-mix(in srgb,var(--acc) 22%,var(--bg)),var(--bg) 320px) fixed}
 :root[data-look="5"] .nav button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.tools{grid-template-columns:repeat(4,1fr)}.tools button{min-height:44px;font-size:12px}.job .row button{min-height:36px;font-size:12px}
+@media (min-width:900px){.hall:not(.tv){grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <script>
 /* ذخیره روی خود گوشی */
-(()=>{const KEY='kargah-v1',COLS=['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes','inv'],L={};
+(()=>{const KEY='kargah-v1',COLS=['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes','inv','ext'],L={};
 const read=()=>{const t=localStorage.getItem(KEY);return t?JSON.parse(t):{}};
 const emit=c=>{if(L[c]){const s=read()[c]||{};L[c]({metadata:{fromCache:false},docs:Object.entries(s).map(([id,d])=>({id,data:()=>JSON.parse(JSON.stringify(d))}))})}};
 const write=(c,id,d)=>{const s=read();s[c]=s[c]||{};if(d)s[c][id]=d;else delete s[c][id];localStorage.setItem(KEY,JSON.stringify(s));emit(c)};
@@ -163,7 +165,7 @@ window.restore=async input=>{const m=document.getElementById('bmsg');try{const s
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 <main>
-<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۲۲</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
+<header class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h4v17z"/></svg></div><div><small>ALA PLASTIC · نسخه ۲۳</small><h1>آلا پلاستیک</h1></div><button id="snd" type="button" aria-label="صدای هشدار"></button></header>
 <nav class="nav"><button id="t0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>خانه</span></button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h4v16zM7 17h2M13 17h2"/></svg><span>تولید</span></button><button id="t1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg><span>انبار</span></button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0-5 5l-7 7 3 3 7-7a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><span>قالب</span></button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3H8zM6 5H5v16h14V5h-1M9 12h6M9 16h6"/></svg><span>سفارش</span></button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>قیمت</span></button><button id="t6" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v.01M18 15v.01"/></svg><span>حقوق</span></button><button id="t7" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"/></svg><span>مدیریت</span></button></nav>
 <div id="msg" role="status"></div>
 <div id="sum"></div>
@@ -179,7 +181,7 @@ const $=s=>document.querySelector(s), el=(t,a={},...k)=>{const e=document.create
 const num=v=>{const s=String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬\s]/g,'').replace('٫','.');return s===''?NaN:Number(s)};
 const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2}), today=()=>new Date().toLocaleDateString('fa-IR-u-ca-persian');
 const msg=t=>$('#msg').textContent=t;
-let tv=false,tab='home', sel=null, data={items:[],molds:[],prod:[],cfg:[],orders:[],costs:[],live:[],photos:[],workers:[],att:[],notes:[],inv:[]}, ready={}, open=null, busy=false, confirmDel=null;
+let tv=false,tab='home', sel=null, data={items:[],molds:[],prod:[],cfg:[],orders:[],costs:[],live:[],photos:[],workers:[],att:[],notes:[],inv:[],ext:[]}, ready={}, open=null, busy=false, confirmDel=null;
 const db=await window.claude?.use('db');
 if(!db){$('#list').replaceChildren(el('div',{className:'card',textContent:'ذخیره‌سازی در دسترس نیست.'}));$('#add').hidden=true;return}
 const stock=x=>x.base+x.log.reduce((s,m)=>s+m.q,0);
@@ -680,7 +682,7 @@ function renderHome(){
   if(document.activeElement?.closest('#list')&&document.activeElement.tagName==='INPUT')return;
   const today_=parseDate(isoDay()),alerts=[];
   const low=data.items.filter(x=>stock(x)<0||(x.min>0&&stock(x)<=x.min)).length,mold=data.molds.filter(x=>x.every>0&&stock(x)>=x.every*.9).length,late=data.orders.filter(o=>sent(o)<o.qty&&o.due<today_).length,done=data.live.filter(l=>progress(l)>=1).length;
-  if(done)alerts.push(fa(done)+' شیفت تمام شده و ثبت نشده');if(low)alerts.push(fa(low)+' کالا رو به اتمام');if(mold)alerts.push(fa(mold)+' قالب نزدیک سرویس');if(late)alerts.push(fa(late)+' سفارش دیر شده');
+  if(done)alerts.push(fa(done)+' شیفت تمام شده و ثبت نشده');if(low)alerts.push(fa(low)+' کالا رو به اتمام');if(mold)alerts.push(fa(mold)+' قالب نزدیک سرویس');if(late)alerts.push(fa(late)+' سفارش دیر شده');alerts.push(...extAlerts());
   if(sel){$('#list').replaceChildren(...detail(sel));return}
   const tiles=[1,2,3,4,5,6,7,8].map(i=>{const l=liveOf(i),pr=l?progress(l):0,state=!l?'idle':pr>=1?'done':'run',bar=el('i');bar.style.width=pr*100+'%';
     return el('button',{type:'button',className:'tile'+(state==='run'?' on':''),ariaPressed:String(sel===i),onclick:()=>{tv=false;sel=i;confirmDel=null;msg('');document.activeElement?.blur();render();scrollTo(0,0)}},
@@ -1352,12 +1354,14 @@ function renderBoss(){
   fri.onchange=()=>set({fri:fri.checked});
   setBox.append(el('div',{className:'two'},lab('ساعت کار هر دستگاه در روز',H),lab('تعداد دستگاه',M)),el('label',{className:'chk'},fri,el('span',{textContent:'جمعه هم کار می‌کنیم'})));
   const looks=el('div',{className:'looks'},...LOOKS.map(([v,t,bg])=>{const i=el('i');i.style.background=bg;const b=el('button',{type:'button',ariaPressed:String(look===v),onclick:()=>{setLook(v);[...looks.children].forEach(x=>x.ariaPressed=String(x===b))}},i,el('span',{textContent:fa(+v)+'. '+t}));return b}));
-  const root=el('div',{className:'clipbox'},monthCard(planMonth,m=>{planMonth=m;msg('');bossUI=null;document.activeElement?.blur();renderBoss()}),chips,s1,out,
+  const X=extPanel();
+  const root=el('div',{className:'clipbox'},monthCard(planMonth,m=>{planMonth=m;msg('');bossUI=null;document.activeElement?.blur();renderBoss()}),chips,X.menu,s1,out,
     el('div',{className:'card'},el('b',{textContent:'🖨 برگهٔ برنامهٔ ماه (A4)'}),el('small',{textContent:'برای دیوار کارگاه و برای صاحب کار.'}),btn('📤 ارسال به صاحب کار',()=>pdfOut(planPages(),'barname-mah',true),'p'),btn('دانلود برای پرینت',()=>pdfOut(planPages(),'barname-mah',false))),
+    X.root,
     el('div',{className:'card'},el('b',{textContent:'⚙️ تنظیم برنامه'}),setBox),
     el('div',{className:'card'},el('b',{textContent:'🎨 فضای برنامه'}),looks));
   const paint=()=>{
-    F.paint();const P=planCalc(),C=P.C;
+    F.paint();X.paint();const P=planCalc(),C=P.C;
     if(document.activeElement!==H)H.value=C.h;if(document.activeElement!==M)M.value=C.m;fri.checked=C.fri;
     if(out.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')document.activeElement.blur();
     const none=()=>el('small',{textContent:'هنوز سفارشی برای این ماه ثبت نشده.'});
@@ -1381,6 +1385,90 @@ function renderBoss(){
   bossUI={root,paint,month:planMonth};L.replaceChildren(root);paint();
 }
 setLook(look);document.documentElement.dataset.tab='home';
+/* ابزارهای مدیریت: چک، تنخواه، سرویس دستگاه، قطعات یدکی، پاداش، رنگ، تحویل بار */
+const nowruz={};
+function jTime(d){const [y,m,k]=d.split('/').map(Number);
+  if(!nowruz[y]){const t=new Date(y+621,2,18,12);while(parseDate(t.toLocaleDateString('fa-IR-u-ca-persian-nu-latn'))!==y+'/01/01'&&t.getMonth()<4)t.setDate(t.getDate()+1);nowruz[y]=t.getTime()}
+  return nowruz[y]+((m<=7?(m-1)*31:186+(m-7)*30)+k-1)*864e5}
+const daysTo=d=>Math.round((jTime(d)-jTime(parseDate(isoDay())))/864e5);
+const ext=k=>data.ext.filter(x=>x.k===k);
+const newId=k=>k+Date.now().toString(36);
+const chqState=c=>{if(c.done)return['ok','پاس شد'];const n=daysTo(c.due);return n<0?['bad',fa(-n)+' روز گذشته']:n===0?['bad','امروز سررسید است']:n<=3?['warn',fa(n)+' روز مانده']:['',fa(n)+' روز مانده']};
+const srvLeft=x=>x.every-(-daysTo(x.last));
+function extAlerts(){
+  const a=[],c=ext('chq').filter(x=>!x.done&&daysTo(x.due)<=3).length,s=ext('srv').filter(x=>srvLeft(x)<=0).length,p=ext('part').filter(x=>x.n<=x.min).length;
+  if(c)a.push(fa(c)+' چک نزدیک سررسید یا گذشته');if(s)a.push(fa(s)+' سرویس دستگاه عقب افتاده');if(p)a.push(fa(p)+' قطعهٔ یدکی رو به تمام شدن');return a;
+}
+function listPdf(title,cols,rows,name,share){if(!rows.length)return msg('هنوز چیزی ثبت نشده.');pdfOut(tablePages(title,cols,rows),name,share)}
+const pdfRow=(fn)=>el('div',{className:'row'},btn('ارسال',()=>fn(true),'p'),btn('دانلود برای پرینت',()=>fn(false)));
+function delivPages(v){
+  const p=sheet('آلا پلاستیک - حوالهٔ تحویل بار','تاریخ '+v.d),cols=[['مورد',400],['مشخصات',780]];
+  [['گیرنده / مشتری',v.cust],['جنس',v.item],['تعداد کارتن',fa(v.qty)],['نام راننده',v.driver],['شماره ماشین',v.plate],['تحویل گیرنده',v.by]].forEach(r=>tableRow(p,cols,r));
+  txt(p.g,'امضای تحویل‌دهنده',930,p.y+150,FONT(30));txt(p.g,'امضای راننده',620,p.y+150,FONT(30));txt(p.g,'امضای گیرنده',310,p.y+150,FONT(30));
+  return [{...toPage(p),box:[420,595],m:12}];
+}
+function extPanel(){
+  const parts=[],paints=[];
+  const card=(short,title,...kids)=>{const c=fold(title,'باز و بسته کردن',...kids);parts.push([short,c]);return c};
+  const form=(fields,button,fn)=>{const f=el('form',{className:'clipbox'},...fields,el('button',{className:'p',textContent:button}));f.onsubmit=async e=>{e.preventDefault();document.activeElement?.blur();await fn()};return f};
+  const row=(id,title,sub,cls,...acts)=>el('div',{className:'job '+(cls||'')},el('b',{textContent:title}),el('small',{textContent:sub}),el('div',{className:'row'},...acts,askDel(id,'حذف',()=>save('ext',id,null))));
+  const none=()=>el('small',{textContent:'هنوز چیزی ثبت نشده.'});
+  const add=async(k,b,inputs)=>{if(await save('ext',newId(k),{k,...b})){inputs.forEach(i=>i.value='');msg('ثبت شد.')}};
+  /* چک‌ها */
+  {const type=el('select',{},el('option',{value:'in',textContent:'دریافتی (می‌گیریم)'}),el('option',{value:'out',textContent:'پرداختی (می‌دهیم)'})),who=field('نام'),amt=field('مبلغ (تومان)','decimal'),due=field('سررسید، مثل 1405/11/05'),no=field('شماره چک (اختیاری)'),list=el('div');
+    const sorted=()=>ext('chq').sort((a,b)=>(!!a.done)-(!!b.done)||a.due.localeCompare(b.due)),kind=c=>c.type==='in'?'دریافتی':'پرداختی';
+    const pdf=share=>listPdf('آلا پلاستیک - چک‌ها',[['نوع',150],['نام',300],['مبلغ',230],['سررسید',180],['شماره',160],['وضعیت',160]],sorted().map(c=>[kind(c),c.who,fa(c.amt),c.due,c.no||'',chqState(c)[1]]),'check-ha',share);
+    card('چک‌ها','🧾 چک‌ها',form([lab('نوع',type),who,amt,due,no],'ثبت چک',async()=>{const a=num(amt.value),d=parseDate(due.value);if(!who.value.trim()||!(a>0)||!d)return msg('نام، مبلغ و سررسید را درست بنویس.');await add('chq',{type:type.value,who:who.value.trim(),amt:a,due:d,no:no.value.trim(),done:false},[who,amt,due,no])}),list,pdfRow(pdf));
+    paints.push(()=>{const a=sorted(),sum=t=>a.filter(c=>c.type===t&&!c.done).reduce((n,c)=>n+c.amt,0);list.replaceChildren(el('small',{textContent:'باز: دریافتی '+fa(sum('in'))+' · پرداختی '+fa(sum('out'))+' تومان'}),...(a.length?a.map(c=>{const [cl,t]=chqState(c);return row(c.id,kind(c)+' · '+c.who+' · '+fa(c.amt),c.due+' · '+t+(c.no?' · شماره '+c.no:''),cl,btn(c.done?'برگردان':'پاس شد',()=>save('ext',c.id,{...copy(c),done:!c.done})))}):[none()]))})}
+  /* تنخواه */
+  {const d=field('تاریخ'),what=field('خرج چه بود؟'),amt=field('مبلغ خرج (تومان)','decimal'),list=el('div');d.value=parseDate(isoDay());
+    const of=()=>ext('cash').filter(x=>x.d.startsWith(planMonth)).sort((a,b)=>b.d.localeCompare(a.d)),total=()=>of().reduce((n,x)=>n+x.amt,0);
+    const pdf=share=>listPdf('آلا پلاستیک - خرج '+monthName(planMonth),[['تاریخ',250],['شرح',600],['مبلغ (تومان)',330]],[...of().map(x=>[x.d,x.what,fa(x.amt)]),...(of().length?[['','جمع کل',fa(total())]]:[])],'kharj',share);
+    card('خرج','💵 خرج روزانه (تنخواه)',form([d,what,amt],'ثبت خرج',async()=>{const a=num(amt.value),day=parseDate(d.value);if(!day||!what.value.trim()||!(a>0))return msg('تاریخ، شرح و مبلغ را درست بنویس.');await add('cash',{d:day,what:what.value.trim(),amt:a},[what,amt])}),list,pdfRow(pdf));
+    paints.push(()=>list.replaceChildren(el('b',{textContent:'جمع '+monthName(planMonth)+': '+fa(total())+' تومان'}),...(of().length?of().map(x=>row(x.id,x.what+' · '+fa(x.amt),x.d)):[none()])))}
+  /* سرویس دستگاه */
+  {const m=el('select'),job=field('کار (روغن، فیلتر، گریس…)'),every=field('هر چند روز؟','decimal'),last=field('آخرین بار (تاریخ)'),list=el('div');last.value=parseDate(isoDay());
+    card('سرویس','🔧 سرویس دستگاه',form([lab('دستگاه',m),job,every,lab('آخرین بار انجام شده',last)],'ثبت سرویس',async()=>{const n=num(every.value),day=parseDate(last.value);if(!job.value.trim()||!(n>0)||!day)return msg('کار، تعداد روز و تاریخ را درست بنویس.');await add('srv',{m:+m.value,job:job.value.trim(),every:n,last:day},[job,every])}),list);
+    paints.push(()=>{fill(m,Array.from({length:planCfg().m},(_,i)=>[String(i+1),mname(i+1)]));const a=ext('srv').sort((x,y)=>srvLeft(x)-srvLeft(y));list.replaceChildren(...(a.length?a.map(x=>{const n=srvLeft(x);return row(x.id,mname(x.m)+' · '+x.job,'آخرین '+x.last+' · '+(n<=0?'وقتش رسیده':fa(n)+' روز مانده'),n<=0?'bad':n<=3?'warn':'ok',btn('انجام شد',()=>save('ext',x.id,{...copy(x),last:parseDate(isoDay())})))}):[none()]))})}
+  /* قطعات یدکی */
+  {const name=field('نام قطعه (هیتر، ترموکوپل…)'),n=field('چند تا داریم؟','decimal'),min=field('حداقل','decimal'),list=el('div');
+    card('یدکی','⚙️ قطعات یدکی',form([name,el('div',{className:'two'},n,min)],'ثبت قطعه',async()=>{const q=num(n.value),k=num(min.value||0);if(!name.value.trim()||!(q>=0)||!(k>=0))return msg('نام و تعداد را درست بنویس.');await add('part',{name:name.value.trim(),n:q,min:k},[name,n,min])}),list);
+    paints.push(()=>{const a=ext('part').sort((x,y)=>(x.n>x.min)-(y.n>y.min));list.replaceChildren(...(a.length?a.map(x=>row(x.id,x.name+' · '+fa(x.n)+' تا',x.n<=x.min?'رو به تمام شدن، بخر':'حداقل '+fa(x.min),x.n<=x.min?'bad':'ok',btn('➕',()=>save('ext',x.id,{...copy(x),n:x.n+1})),btn('➖',()=>x.n>0&&save('ext',x.id,{...copy(x),n:x.n-1})))):[none()]))})}
+  /* پاداش */
+  {const rate=field('تومان برای هر ضرب اضافه','decimal'),list=el('div');
+    const get=()=>data.ext.find(x=>x.id==='rate')?.v||0;
+    const calcB=()=>{const g={};for(const d of data.prod)for(const r of d.rows){if(!r.d.startsWith(planMonth)||!r.op)continue;const o=g[r.op]??={act:0,exp:0};o.act+=r.act;o.exp+=expected(r)}return Object.entries(g).map(([name,o])=>{const more=Math.max(0,Math.round(o.act-o.exp));return{name,more,pay:more*get()}}).sort((a,b)=>b.more-a.more)};
+    rate.onchange=async()=>{const v=num(rate.value);if(!(v>=0))return msg('مبلغ را درست بنویس.');rate.blur();await save('ext','rate',{k:'rate',v})};
+    const pdf=share=>listPdf('آلا پلاستیک - پاداش تولید '+monthName(planMonth),[['کارگر',500],['ضرب اضافه',300],['پاداش (تومان)',380]],calcB().map(x=>[x.name,fa(x.more),fa(x.pay)]),'padash',share);
+    card('پاداش','🎁 پاداش تولید',lab('برای هر ضرب بیشتر از برنامه چند تومان؟',rate),list,pdfRow(pdf),el('small',{textContent:'از ثبت تولید همان ماه حساب می‌شود (جمع ضرب زده منهای جمع ضرب برنامه). به فیش حقوق اضافه نمی‌شود.'}));
+    paints.push(()=>{if(document.activeElement!==rate)rate.value=get()||'';const a=calcB();list.replaceChildren(...(a.length?[el('ul',{},...a.map(x=>el('li',{},el('span',{textContent:x.name+' · '+fa(x.more)+' ضرب اضافه'}),el('b',{textContent:fa(x.pay)+' تومان'}))))]:[el('small',{textContent:'برای '+monthName(planMonth)+' تولیدی ثبت نشده.'})]))})}
+  /* فرمول رنگ */
+  {const part=field('نام قطعه'),color=field('رنگ'),g=field('گرم مستربچ برای هر کیسه ۲۵ کیلویی','decimal'),bags=field('چند کیسه می‌ریزی؟','decimal'),list=el('div');
+    const show=()=>{const n=num(bags.value||1),a=ext('color').sort((x,y)=>x.part.localeCompare(y.part,'fa'));list.replaceChildren(...(a.length?a.map(x=>row(x.id,x.part+' · '+x.color,n>0?fa(n)+' کیسه = '+fa(x.g*n)+' گرم مستربچ':'','')):[none()]))};
+    bags.oninput=show;
+    card('رنگ','🎨 فرمول رنگ',form([part,color,g],'ثبت فرمول',async()=>{const v=num(g.value);if(!part.value.trim()||!color.value.trim()||!(v>0))return msg('قطعه، رنگ و گرم را بنویس.');await add('color',{part:part.value.trim(),color:color.value.trim(),g:v},[part,color,g])}),bags,list);
+    paints.push(show)}
+  /* تحویل بار */
+  {const d=field('تاریخ تحویل'),cust=field('گیرنده / مشتری'),item=field('جنس'),q=field('چند کارتن؟','decimal'),driver=field('نام راننده'),plate=field('شماره ماشین'),by=field('تحویل گیرنده'),list=el('div');d.value=parseDate(isoDay());
+    const today_=parseDate(isoDay());
+    const mode=el('select',{ariaLabel:'بازه گزارش بار'},...[['day','روزانه'],['month','ماهانه'],['year','سالانه'],['all','همه']].map(([value,textContent])=>el('option',{value,textContent})));mode.value='month';
+    const day=field('تاریخ روز'),month=monthSelect(today_.slice(0,7),()=>refresh()),year=el('select',{ariaLabel:'سال گزارش بار'},...['1405','1406','1407'].map(y=>el('option',{value:y,textContent:'سال '+fa(+y).replace(/٬/g,'')}))),who=field('جستجو: مشتری، جنس یا راننده');day.value=today_;year.value=today_.slice(0,4);
+    const chosen=()=>{const m=mode.value,key=m==='day'?parseDate(day.value):m==='month'?month.value:m==='year'?year.value:'',w=who.value.trim();return key===null?[]:ext('dlv').filter(v=>v.d.startsWith(key)&&(v.cust+' '+v.item+' '+v.driver+' '+v.plate).includes(w)).sort((x,y)=>y.d.localeCompare(x.d)||y.id.localeCompare(x.id))};
+    const label=()=>mode.value==='day'?'روز '+day.value:mode.value==='month'?monthName(month.value):mode.value==='year'?'سال '+fa(+year.value).replace(/٬/g,''):'همه';
+    const groups=(a,k)=>{const g={};for(const v of a)g[v[k]]=(g[v[k]]||0)+v.qty;return Object.entries(g)};
+    const report=share=>{const a=chosen();if(!a.length)return msg('در این بازه باری ثبت نشده.');
+      const title='آلا پلاستیک - تحویل بار '+label(),pages=tablePages(title,[['تاریخ',170],['مشتری',260],['جنس',270],['کارتن',110],['راننده',190],['ماشین',180]],[...a].reverse().map(v=>[v.d,v.cust,v.item,fa(v.qty),v.driver,v.plate]));
+      const p=sheet(title,'جمع‌بندی'),two=[['مورد',780],['کارتن',400]],line=(x,y,bold)=>{if(p.y>1550){pages.push(toPage(p));Object.assign(p,sheet(title,'جمع‌بندی'))}tableRow(p,two,[x,y],bold)};
+      line('جمع کل ('+fa(a.length)+' بار)',fa(a.reduce((n,v)=>n+v.qty,0)),true);for(const [k,n] of groups(a,'cust'))line('مشتری: '+k,fa(n));for(const [k,n] of groups(a,'item'))line('جنس: '+k,fa(n));
+      p.g.font=FONT(26);p.g.fillText('امضای مسئول: ....................        امضای صاحب کار: ....................',620,p.y+100);pages.push(toPage(p));pdfOut(pages,'gozaresh-bar',share)};
+    const refresh=()=>{day.hidden=mode.value!=='day';month.hidden=mode.value!=='month';year.hidden=mode.value!=='year';const a=chosen(),head=el('b',{textContent:label()+': '+fa(a.length)+' بار · '+fa(a.reduce((n,v)=>n+v.qty,0))+' کارتن'});
+      list.replaceChildren(head,...(a.length?a.slice(0,50).map(v=>row(v.id,v.cust+' · '+v.item+' · '+fa(v.qty)+' کارتن',v.d+(v.driver?' · '+v.driver:'')+(v.plate?' · '+v.plate:''),'',btn('ارسال',()=>pdfOut(delivPages(v),'havale',true),'p'),btn('دانلود',()=>pdfOut(delivPages(v),'havale',false)))):[el('small',{textContent:'در این بازه باری ثبت نشده.'})]))};
+    mode.onchange=year.onchange=refresh;day.oninput=who.oninput=refresh;
+    card('تحویل بار','🚚 تحویل بار (A5)',form([d,cust,item,q,driver,plate,by],'ثبت حواله',async()=>{const n=num(q.value),day=parseDate(d.value);if(!day||!cust.value.trim()||!item.value.trim()||!(n>0))return msg('تاریخ، مشتری، جنس و تعداد را بنویس.');await add('dlv',{d:day,cust:cust.value.trim(),item:item.value.trim(),qty:n,driver:driver.value.trim(),plate:plate.value.trim(),by:by.value.trim()},[cust,item,q,driver,plate,by])}),el('small',{textContent:'این فقط برگهٔ امضادار است و از انبار کم نمی‌کند. برای کم شدن از انبار، فاکتور خروج بزن.'}),el('b',{textContent:'🔎 فیلتر و گزارش (A4)'}),mode,day,month,year,who,btn('📤 ارسال گزارش به صاحب کار',()=>report(true),'p'),btn('دانلود گزارش برای پرینت',()=>report(false)),list);
+    paints.push(refresh)}
+  const menu=el('div',{className:'card'},el('b',{textContent:'🧰 ابزارهای مدیریت'}),el('div',{className:'chips tools'},...parts.map(([short,c])=>btn(short,()=>{c.children[2].hidden=false;c.scrollIntoView({behavior:'smooth'})}))));
+  return {menu,root:el('div',{className:'clipbox'},...parts.map(p=>p[1])),paint:()=>paints.forEach(f=>f())};
+}
 function makePdf(pages){
   const enc=new TextEncoder(),parts=[],off=[];let len=0;
   const add=v=>{const u=typeof v==='string'?enc.encode(v):v;parts.push(u);len+=u.length};
@@ -1458,10 +1546,10 @@ function show(t){tab=t;sel=null;open=null;msg('');$('#t1').ariaPressed=t==='item
 $('#t0').onclick=()=>show('home');$('#t3').onclick=()=>show('prod');$('#t4').onclick=()=>show('orders');$('#t5').onclick=()=>show('costs');$('#t6').onclick=()=>show('pay');$('#t7').onclick=()=>show('boss');$('#t1').onclick=()=>show('items');$('#t2').onclick=()=>show('molds');$('#q').oninput=render;
 addForm();
 setInterval(()=>{if(tab==='home')render()},30000);
-for(const c of ['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes','inv']){
+for(const c of ['items','molds','prod','cfg','orders','costs','live','photos','workers','att','notes','inv','ext']){
   const timer=setTimeout(()=>msg('هنوز به اطلاعات وصل نشده‌ام. اینترنت را بررسی کن.'),10000);
   db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);msg('')}data[c]=s.docs.map(d=>({id:d.id,...d.data()}));ready[c]=true;
-    if(c==='molds'&&tab==='prod'){moldOptions();render()}if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(c==='notes'&&tab==='home')render();if(c==='inv'&&tab==='items')render();if(tab==='boss'&&['orders','molds','prod','cfg','items'].includes(c))render();if(tab==='pay'&&['workers','att','cfg'].includes(c))render();if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
+    if(c==='molds'&&tab==='prod'){moldOptions();render()}if(c==='cfg'){machineOptions();if(tab==='prod')render()}if(c==='items'&&tab==='prod')matOptions();if(c==='items'&&tab==='orders')render();if(tab==='home'){if(ready.live)render()}if(c==='notes'&&tab==='home')render();if(c==='inv'&&tab==='items')render();if(tab==='boss'&&['orders','molds','prod','cfg','items','ext'].includes(c))render();if(tab==='pay'&&['workers','att','cfg'].includes(c))render();if(c===tab){document.activeElement?.closest('#list')&&document.activeElement.blur();render()}},()=>{clearTimeout(timer);msg('خواندن اطلاعات ممکن نشد. صفحه را ببند و دوباره باز کن.')});
 }
 })();
 </script>
